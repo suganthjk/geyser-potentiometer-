@@ -8,6 +8,7 @@ if (!context) {
 let width = 0;
 let height = 0;
 let previousFrameTime = 0;
+let elapsedTime = 0;
 
 function resizeCanvas() {
   const bounds = canvas.getBoundingClientRect();
@@ -22,24 +23,195 @@ function resizeCanvas() {
 }
 
 function update(deltaTime) {
-  // Update game state here.
-  void deltaTime;
+  elapsedTime += deltaTime;
 }
 
 function render() {
   context.clearRect(0, 0, width, height);
-  context.fillStyle = "#14252c";
-  context.fillRect(0, 0, width, height);
+  drawSky();
+  drawRidge([
+    [0, 0.53], [0.12, 0.34], [0.2, 0.43], [0.34, 0.25], [0.47, 0.45],
+    [0.62, 0.3], [0.75, 0.43], [0.88, 0.27], [1, 0.48]
+  ], "#587b78", "#34565a");
+  drawRidge([
+    [0, 0.62], [0.13, 0.46], [0.25, 0.56], [0.39, 0.42], [0.56, 0.59],
+    [0.7, 0.44], [0.85, 0.57], [1, 0.43]
+  ], "#344f4c", "#233b3d");
 
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillStyle = "#edf4f2";
-  context.font = "600 20px system-ui, sans-serif";
-  context.fillText("Your game starts here", width / 2, height / 2 - 12);
+  const ground = context.createLinearGradient(0, height * 0.53, 0, height);
+  ground.addColorStop(0, "#344945");
+  ground.addColorStop(0.48, "#283b38");
+  ground.addColorStop(1, "#172a2b");
+  context.fillStyle = ground;
+  context.fillRect(0, height * 0.53, width, height * 0.47);
 
-  context.fillStyle = "#9eb4b6";
-  context.font = "14px system-ui, sans-serif";
-  context.fillText("The canvas and game loop are ready.", width / 2, height / 2 + 18);
+  drawSteam(width * 0.18, height * 0.58, height * 0.2, 0.3);
+  drawSteam(width * 0.83, height * 0.56, height * 0.25, 2.1);
+  drawGeyser();
+  drawPool();
+  drawForeground();
+}
+
+function drawSky() {
+  const sky = context.createLinearGradient(0, 0, 0, height * 0.72);
+  sky.addColorStop(0, "#375e70");
+  sky.addColorStop(0.52, "#82a49b");
+  sky.addColorStop(1, "#e1b580");
+  context.fillStyle = sky;
+  context.fillRect(0, 0, width, height * 0.68);
+
+  const sunX = width * 0.77;
+  const sunY = height * 0.24;
+  const glow = context.createRadialGradient(sunX, sunY, 2, sunX, sunY, height * 0.22);
+  glow.addColorStop(0, "rgb(255 224 171 / 48%)");
+  glow.addColorStop(1, "rgb(255 224 171 / 0%)");
+  context.fillStyle = glow;
+  context.fillRect(sunX - height * 0.22, sunY - height * 0.22, height * 0.44, height * 0.44);
+
+  context.beginPath();
+  context.arc(sunX, sunY, height * 0.045, 0, Math.PI * 2);
+  context.fillStyle = "#ffe4b2";
+  context.fill();
+}
+
+function drawRidge(points, topColor, bottomColor) {
+  const ridge = context.createLinearGradient(0, height * 0.25, 0, height * 0.65);
+  ridge.addColorStop(0, topColor);
+  ridge.addColorStop(1, bottomColor);
+  context.beginPath();
+  context.moveTo(0, height);
+  points.forEach(([x, y]) => context.lineTo(width * x, height * y));
+  context.lineTo(width, height);
+  context.closePath();
+  context.fillStyle = ridge;
+  context.fill();
+}
+
+function drawSteam(x, baseY, size, phase) {
+  const drift = Math.sin(elapsedTime * 0.45 + phase) * size * 0.1;
+  const steam = context.createLinearGradient(x, baseY - size, x, baseY);
+  steam.addColorStop(0, "rgb(236 242 226 / 0%)");
+  steam.addColorStop(0.48, "rgb(236 242 226 / 24%)");
+  steam.addColorStop(1, "rgb(236 242 226 / 5%)");
+
+  context.fillStyle = steam;
+  context.beginPath();
+  context.moveTo(x - size * 0.12, baseY);
+  context.bezierCurveTo(
+    x - size * 0.25 + drift, baseY - size * 0.34,
+    x + size * 0.28 + drift, baseY - size * 0.58,
+    x + size * 0.02 + drift, baseY - size
+  );
+  context.bezierCurveTo(
+    x + size * 0.45 + drift, baseY - size * 0.62,
+    x + size * 0.15, baseY - size * 0.3,
+    x + size * 0.16, baseY
+  );
+  context.closePath();
+  context.fill();
+}
+
+function drawGeyser() {
+  const ventX = width * 0.51;
+  const ventY = height * 0.75;
+  const pulse = (Math.sin(elapsedTime * 1.3) + 1) / 2;
+  const plumeHeight = height * (0.18 + pulse * 0.075);
+  const plumeWidth = width * 0.065;
+  const plumeTop = ventY - plumeHeight;
+  const shimmer = Math.sin(elapsedTime * 2) * width * 0.008;
+  const spray = context.createLinearGradient(ventX, plumeTop, ventX, ventY);
+  spray.addColorStop(0, "rgb(224 247 239 / 18%)");
+  spray.addColorStop(0.38, "rgb(204 241 229 / 62%)");
+  spray.addColorStop(1, "rgb(119 211 205 / 88%)");
+
+  context.beginPath();
+  context.moveTo(ventX - plumeWidth * 0.42, ventY);
+  context.bezierCurveTo(
+    ventX - plumeWidth * 0.8, ventY - plumeHeight * 0.28,
+    ventX - plumeWidth * 0.2 + shimmer, plumeTop + plumeHeight * 0.23,
+    ventX - shimmer, plumeTop
+  );
+  context.bezierCurveTo(
+    ventX + plumeWidth * 0.24, plumeTop + plumeHeight * 0.18,
+    ventX + plumeWidth * 0.75, ventY - plumeHeight * 0.28,
+    ventX + plumeWidth * 0.46, ventY
+  );
+  context.closePath();
+  context.fillStyle = spray;
+  context.fill();
+
+  drawSteam(ventX - width * 0.015, plumeTop + height * 0.06, height * 0.17, 1.4);
+  drawSteam(ventX + width * 0.02, plumeTop + height * 0.08, height * 0.14, 3.2);
+}
+
+function drawPool() {
+  const poolX = width * 0.51;
+  const poolY = height * 0.8;
+  const poolWidth = width * 0.24;
+  const poolHeight = height * 0.075;
+
+  context.beginPath();
+  context.ellipse(poolX, poolY, poolWidth * 0.72, poolHeight * 1.65, 0, 0, Math.PI * 2);
+  context.fillStyle = "#3e4c40";
+  context.fill();
+
+  const water = context.createRadialGradient(
+    poolX - poolWidth * 0.18, poolY - poolHeight * 0.5, 1,
+    poolX, poolY, poolWidth
+  );
+  water.addColorStop(0, "#f3d48f");
+  water.addColorStop(0.22, "#92d2bc");
+  water.addColorStop(0.72, "#42a9a4");
+  water.addColorStop(1, "#235f66");
+  context.beginPath();
+  context.ellipse(poolX, poolY, poolWidth * 0.54, poolHeight, 0, 0, Math.PI * 2);
+  context.fillStyle = water;
+  context.fill();
+
+  context.beginPath();
+  context.ellipse(poolX, poolY + poolHeight * 0.08, poolWidth * 0.38, poolHeight * 0.56, 0, 0, Math.PI * 2);
+  context.strokeStyle = "rgb(219 244 211 / 54%)";
+  context.lineWidth = Math.max(1, height * 0.004);
+  context.stroke();
+}
+
+function drawForeground() {
+  context.beginPath();
+  context.moveTo(0, height * 0.86);
+  context.lineTo(width * 0.13, height * 0.78);
+  context.lineTo(width * 0.28, height * 0.83);
+  context.lineTo(width * 0.38, height * 0.79);
+  context.lineTo(width * 0.29, height);
+  context.lineTo(0, height);
+  context.closePath();
+  context.fillStyle = "#1c3030";
+  context.fill();
+
+  context.beginPath();
+  context.moveTo(width, height * 0.83);
+  context.lineTo(width * 0.87, height * 0.77);
+  context.lineTo(width * 0.73, height * 0.84);
+  context.lineTo(width * 0.82, height);
+  context.lineTo(width, height);
+  context.closePath();
+  context.fillStyle = "#1b2e2f";
+  context.fill();
+
+  for (let index = 0; index < 7; index += 1) {
+    const side = index % 2 === 0 ? 1 : -1;
+    const x = side === 1 ? width * (0.04 + index * 0.035) : width * (0.96 - index * 0.035);
+    const y = height * (0.9 + (index % 3) * 0.025);
+    const size = height * (0.025 + (index % 2) * 0.012);
+    context.beginPath();
+    context.moveTo(x, y);
+    context.lineTo(x - size * 0.4, y - size);
+    context.lineTo(x + size * 0.15, y - size * 0.65);
+    context.lineTo(x + size * 0.42, y - size * 1.18);
+    context.lineTo(x + size * 0.5, y);
+    context.closePath();
+    context.fillStyle = index % 2 === 0 ? "#52674f" : "#74815b";
+    context.fill();
+  }
 }
 
 function gameLoop(timestamp) {
