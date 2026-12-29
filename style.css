@@ -159,7 +159,7 @@ h1 {
   font-weight: 800;
 }
 
-.power-feed__source > div {
+.power-feed__source-info {
   display: grid;
   min-width: 0;
   gap: 3px;
@@ -174,11 +174,49 @@ h1 {
 }
 
 .power-feed__source strong {
-  overflow: hidden;
   color: #edf4f2;
-  font-size: 0.8rem;
-  text-overflow: ellipsis;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.power-feed__source-reading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.power-feed__charge-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 13%);
+}
+
+.power-feed__charge-track > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #65d8c0, #f0ad69);
+  transition: width 180ms ease;
+}
+
+.power-feed__source-reading[data-level="warning"] strong {
+  color: #efbd68;
+}
+
+.power-feed__source-reading[data-level="warning"] .power-feed__charge-track > span {
+  background: #efbd68;
+}
+
+.power-feed__source-reading[data-level="critical"] strong {
+  color: #ed776c;
+}
+
+.power-feed__source-reading[data-level="critical"] .power-feed__charge-track > span {
+  background: #ed776c;
 }
 
 .voltage-distribution {
@@ -885,6 +923,10 @@ kbd {
     font-size: 0.72rem;
   }
 
+  .power-feed__source-reading {
+    gap: 6px;
+  }
+
   .voltage-distribution__heading {
     font-size: 0.54rem;
   }
@@ -1172,8 +1214,17 @@ kbd {
 
   .station {
     bottom: 8px;
-    gap: 5px;
-    padding: 8px;
+    gap: 3px;
+    padding: 5px;
+  }
+
+  .station__number {
+    margin-bottom: 1px;
+    font-size: 0.43rem;
+  }
+
+  .station h2 {
+    font-size: 0.7rem;
   }
 
   .station__dial {
@@ -1184,22 +1235,29 @@ kbd {
     gap: 6px;
   }
 
-  .station__dial {
-    width: 38px;
-    height: 38px;
-  }
-
-  .station__dial > div {
-    width: 30px;
-    height: 30px;
-  }
-
   .station__target {
     display: none;
   }
 
+  .station__metric {
+    gap: 0;
+  }
+
+  .station__metric > span:first-child {
+    display: none;
+  }
+
+  .station__metric > strong {
+    font-size: 0.86rem;
+  }
+
+  .station__control {
+    font-size: 0.56rem;
+  }
+
   .station__toggle {
-    min-height: 25px;
+    min-height: 22px;
+    font-size: 0.6rem;
   }
 }
 
@@ -1209,18 +1267,39 @@ kbd {
   }
 
   .power-feed__source {
-    display: none;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    gap: 7px;
+  }
+
+  .power-feed__source-info {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .power-feed__source-reading {
+    display: flex;
+    width: 55%;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .power-feed__source strong {
+    font-size: 0.58rem;
   }
 
   .power-feed__distribution {
     display: grid;
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 2;
   }
 
   .power-feed .potentiometer {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 2;
   }
 
   .power-feed .potentiometer__heading {

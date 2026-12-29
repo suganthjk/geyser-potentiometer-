@@ -9,6 +9,8 @@ let width = 0;
 let height = 0;
 let previousFrameTime = 0;
 let elapsedTime = 0;
+let powerSystemUpdate = null;
+let resourceUpdateTime = 0;
 
 function resizeCanvas() {
   const bounds = canvas.getBoundingClientRect();
@@ -24,6 +26,14 @@ function resizeCanvas() {
 
 function update(deltaTime) {
   elapsedTime += deltaTime;
+
+  if (powerSystemUpdate) {
+    resourceUpdateTime += deltaTime;
+    if (resourceUpdateTime >= 0.1) {
+      powerSystemUpdate(resourceUpdateTime);
+      resourceUpdateTime = 0;
+    }
+  }
 }
 
 function render() {
@@ -228,6 +238,9 @@ function gameLoop(timestamp) {
 function setupPowerBus() {
   const powerInput = document.querySelector("[data-shared-power]");
   const powerReadout = document.querySelector("#shared-power-value");
+  const reserveMeter = document.querySelector("[data-voltage-reserve-meter]");
+  const reserveReadout = reserveMeter && reserveMeter.querySelector("[data-voltage-reserve]");
+  const reserveFill = reserveMeter && reserveMeter.querySelector("[data-voltage-reserve-fill]");
   const balanceInput = document.querySelector("[data-voltage-balance]");
   const balanceReadout = document.querySelector("#voltage-balance-value");
   const powerFeed = document.querySelector(".power-feed");
@@ -238,12 +251,15 @@ function setupPowerBus() {
   const stations = [...document.querySelectorAll("[data-station]")];
 
   if (
-    !powerInput || !powerReadout || !balanceInput || !balanceReadout || !powerFeed ||
+    !powerInput || !powerReadout || !reserveMeter || !reserveReadout || !reserveFill ||
+    !balanceInput || !balanceReadout || !powerFeed ||
     !pressureGauge || !pressureReadout || !pressureState || !pressureNeedle || stations.length !== 2
   ) {
-    throw new Error("The voltage system requires a potentiometer, a pressure gauge, and two motors.");
+    throw new Error("The resource system requires a voltage reserve, potentiometer, pressure gauge, and two motors.");
   }
 
+  let voltageReserve = 100;
+  let steamPressure = 2.4;
   const motors = stations.map((station, index) => {
     const voltageOutput = station.querySelector("[data-station-voltage]");
     const rpmReadout = station.querySelector("[data-rpm]");
@@ -271,14 +287,35 @@ function setupPowerBus() {
     pressureNeedle.setAttribute("transform", `rotate(${angle} 110 108)`);
   }
 
-  function updatePowerBus() {
+  function updatePowerBus(deltaTime = 0) {
     const outputPercent = Number(powerInput.value);
     const motorOneShare = Number(balanceInput.value);
     const motorTwoShare = 100 - motorOneShare;
-    const totalVoltage = 12 * outputPercent / 100;
+    const requestedVoltage = 12 * outputPercent / 100;
+
+    if (deltaTime > 0) {
+      const voltageBeforeUpdate = requestedVoltage * voltageReserve / 100;
+      const activeLoad = motors.reduce((load, motor) => {
+        const isRunning = motor.toggleButton.getAttribute("aria-pressed") === "true";
+        const share = motor.index === 0 ? motorOneShare : motorTwoShare;
+        return load + (isRunning ? voltageBeforeUpdate * share / 100 / 12 : 0);
+      }, 0);
+
+      voltageReserve = activeLoad > 0
+        ? Math.max(0, voltageReserve - activeLoad * 0.8 * deltaTime)
+        : Math.min(100, voltageReserve + 4 * deltaTime);
+    }
+
+    const totalVoltage = requestedVoltage * voltageReserve / 100;
+    const reservePercent = Math.round(voltageReserve);
 
     powerReadout.value = `${totalVoltage.toFixed(2)} V`;
-    powerInput.setAttribute("aria-valuetext", `${totalVoltage.toFixed(2)} volts`);
+    powerInput.setAttribute("aria-valuetext", `${outputPercent} percent setting, ${totalVoltage.toFixed(2)} volts available`);
+    reserveReadout.value = String(reservePercent);
+    reserveMeter.setAttribute("aria-valuenow", String(reservePercent));
+    reserveMeter.setAttribute("aria-valuetext", `${reservePercent} percent`);
+    reserveMeter.dataset.level = voltageReserve < 15 ? "critical" : voltageReserve < 35 ? "warning" : "safe";
+    reserveFill.style.width = `${voltageReserve}%`;
     balanceReadout.value = `${motorOneShare}% / ${motorTwoShare}%`;
     balanceInput.setAttribute(
       "aria-valuetext",
@@ -308,8 +345,16 @@ function setupPowerBus() {
       station.style.setProperty("--motor-output", `${isRunning ? motorPower : 0}%`);
     });
 
-    const pressure = Math.min(10, 2.4 + Math.abs(activeMotorVoltages[0] - activeMotorVoltages[1]) * 0.6);
-    updatePressureGauge(pressure);
+    if (deltaTime > 0) {
+      const pumpPressureRate = (activeMotorVoltages[0] - activeMotorVoltages[1]) / 12 * 0.8;
+      const naturalPressureRecovery = (2.4 - steamPressure) * 0.03;
+      steamPressure = Math.max(
+        0,
+        Math.min(10, steamPressure + (pumpPressureRate + naturalPressureRecovery) * deltaTime)
+      );
+    }
+
+    updatePressureGauge(steamPressure);
   }
 
   powerInput.addEventListener("input", updatePowerBus);
@@ -322,6 +367,7 @@ function setupPowerBus() {
     });
   });
   updatePowerBus();
+  powerSystemUpdate = updatePowerBus;
 }
 
 setupPowerBus();

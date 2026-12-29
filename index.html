@@ -27,9 +27,23 @@
       <section class="power-feed" aria-label="Potentiometer power supply for both motors" style="--station-accent: #f0ad69; --motor-power: 58%">
         <div class="power-feed__source">
           <span class="power-feed__icon" aria-hidden="true">ϟ</span>
-          <div>
-            <span class="power-feed__eyebrow">Shared power source</span>
-            <strong>12 V DC bus</strong>
+          <div class="power-feed__source-info">
+            <span class="power-feed__eyebrow">12 V DC reserve</span>
+            <div
+              class="power-feed__source-reading"
+              data-voltage-reserve-meter
+              role="meter"
+              aria-label="Voltage reserve"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="100"
+              aria-valuetext="100 percent"
+            >
+              <strong><output data-voltage-reserve>100</output>%</strong>
+              <span class="power-feed__charge-track" aria-hidden="true">
+                <span data-voltage-reserve-fill></span>
+              </span>
+            </div>
           </div>
         </div>
         <div class="potentiometer">
@@ -205,7 +219,7 @@
 
       <footer class="mission-bar">
         <span class="mission-bar__label">SHIFT OBJECTIVE</span>
-        <p>Balance both motor stations to stabilize the geyser pressure.</p>
+        <p>Balance voltage to manage pressure; stop both motors to recharge reserve.</p>
         <span class="mission-bar__hint">Adjust output <kbd>↑</kbd> <kbd>↓</kbd></span>
       </footer>
     </main>
