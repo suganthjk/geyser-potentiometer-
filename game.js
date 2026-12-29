@@ -643,8 +643,41 @@ function setupPowerBus() {
   });
   applyLevelMetadata();
 
-  potentiometers.forEach(({ input }) => {
+  potentiometers.forEach(({ input, unit }) => {
     input.addEventListener("input", () => updatePowerBus());
+    unit.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      const step = event.shiftKey ? 12 : 4;
+      const delta = event.deltaY < 0 ? step : -step;
+      input.value = String(Math.max(0, Math.min(100, Number(input.value) + delta)));
+      updatePowerBus();
+    }, { passive: false });
+    unit.addEventListener("dblclick", () => {
+      input.value = "50";
+      updatePowerBus();
+    });
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.type === "range") {
+      return;
+    }
+    const step = event.shiftKey ? 15 : 5;
+    const key = event.key.toLowerCase();
+    if (key === "q" || key === "a") {
+      const pot = potentiometers[0].input;
+      pot.value = String(Math.max(0, Math.min(100, Number(pot.value) + (key === "q" ? step : -step))));
+      updatePowerBus();
+    } else if (key === "e" || key === "d") {
+      const pot = potentiometers[1].input;
+      pot.value = String(Math.max(0, Math.min(100, Number(pot.value) + (key === "e" ? step : -step))));
+      updatePowerBus();
+    } else if (key === "1" || key === "2") {
+      const motor = motors[Number(key) - 1];
+      if (motor && !motor.toggleButton.disabled) {
+        motor.toggleButton.click();
+      }
+    }
   });
   motors.forEach(({ toggleButton, twinSplitInput }) => {
     if (twinSplitInput) {
