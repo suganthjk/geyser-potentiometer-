@@ -1554,3 +1554,27 @@ kbd {
   color: #f0ad69;
   font-weight: 700;
 }
+
+.topbar__score {
+  padding: 4px 10px;
+  border: 1px solid rgb(101 216 192 / 30%);
+  border-radius: 999px;
+  background: rgb(101 216 192 / 10%);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+}
+
+.topbar__score strong {
+  color: #65d8c0;
+}
+
+.scene__warning {
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgb(240 123 105 / 60%);
+  border-radius: 8px;
+  background: rgb(240 123 105 / 20%);
+  color: #ffb4a6;
+  font-size: 0.8rem;
+  font-weight: 700;
+}

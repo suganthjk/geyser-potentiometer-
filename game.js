@@ -393,6 +393,9 @@ function setupPowerBus() {
   const levelNextButton = document.querySelector("[data-level-next]");
   const eruptionStatus = document.querySelector("[data-eruption-status]");
   const eruptionReadout = document.querySelector("[data-eruption-readout]");
+  const scoreReadout = document.querySelector("[data-score-value]");
+  const warningBanner = document.querySelector("[data-warning-banner]");
+  const warningText = document.querySelector("[data-warning-text]");
 
   if (
     potentiometers.length !== 2 || potentiometers.some((p) => !p.input || !p.readout) ||
@@ -440,6 +443,7 @@ function setupPowerBus() {
   let safeHoldTime = 0;
   let eruptionCycleTime = 0;
   let eruptionCount = 0;
+  let score = 0;
   let levelState = "playing";
   const motors = stations.map((station, index) => {
     const voltageOutput = station.querySelector("[data-station-voltage]");
@@ -541,9 +545,12 @@ function setupPowerBus() {
     safeHoldTime = 0;
     eruptionCycleTime = 0;
     eruptionCount = 0;
+    score = 0;
     isErupting = false;
     blockedStationIndex = -1;
     levelState = "playing";
+    if (scoreReadout) scoreReadout.textContent = "0";
+    if (warningBanner) warningBanner.hidden = true;
     if (levelModal) {
       levelModal.hidden = true;
       delete levelModal.dataset.outcome;
@@ -674,8 +681,27 @@ function setupPowerBus() {
 
       if (steamPressure < 4) {
         safeHoldTime = Math.min(cfg.targetHold, safeHoldTime + deltaTime);
+        score += (activeLevelNumber === 2 ? 20 : 10) * deltaTime;
       } else {
         safeHoldTime = 0;
+      }
+      if (scoreReadout) {
+        scoreReadout.textContent = String(Math.floor(score));
+      }
+      if (warningBanner && warningText) {
+        const hasImbalance = motors.some((m) => m.station.classList.contains("is-imbalanced"));
+        let msg = "";
+        if (steamPressure >= 7) {
+          msg = "CRITICAL: Chamber pressure nearing blowout!";
+        } else if (voltageReserve < 20) {
+          msg = "LOW RESERVE: 12 V DC reserve below 20%!";
+        } else if (isErupting) {
+          msg = `WARNING: Eruption active — Station 0${blockedStationIndex + 1} route blocked!`;
+        } else if (hasImbalance) {
+          msg = "WARNING: Twin voltage distribution imbalanced!";
+        }
+        warningBanner.hidden = !msg;
+        if (msg) warningText.textContent = msg;
       }
       updateLevelHud();
 

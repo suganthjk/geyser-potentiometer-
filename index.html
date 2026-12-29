@@ -19,6 +19,7 @@
           </div>
         </div>
         <div class="topbar__status">
+          <span class="topbar__score">SCORE <strong data-score-value>0</strong></span>
           <span class="live-indicator"><span aria-hidden="true"></span> Basin live</span>
           <span class="topbar__location">FIELD 04 <span aria-hidden="true">/</span> CALDERA</span>
         </div>
@@ -128,7 +129,10 @@
         <div class="scene__hud" aria-hidden="true">
           <div class="scene__location">
             <span class="scene__eyebrow">Current site</span>
-            <strong data-scene-location>Upper Geyser Basin</strong>
+            <strong>Upper Geyser Basin</strong>
+          </div>
+          <div class="scene__warning" data-warning-banner hidden role="status" aria-live="polite">
+            <span data-warning-text>System nominal</span>
           </div>
         </div>
 
