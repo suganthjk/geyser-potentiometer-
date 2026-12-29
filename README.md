@@ -3,7 +3,8 @@
 A lightweight browser-based game starter with a responsive geothermal basin
 scene, a shared potentiometer power bus for two motor stations, and a
 request-animation-frame game loop. The steam potentiometer sets the available
-voltage, and a balance control allocates that voltage between the motors.
+voltage, a balance control splits it between the motors, and a central gauge
+shows safe, warning, and critical chamber pressure levels.
 
 ## Run
 

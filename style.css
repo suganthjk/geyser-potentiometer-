@@ -310,8 +310,7 @@ h1 {
   pointer-events: none;
 }
 
-.scene__location,
-.pressure-readout {
+.scene__location {
   display: grid;
   gap: 4px;
   text-shadow: 0 2px 12px rgb(0 0 0 / 32%);
@@ -323,23 +322,179 @@ h1 {
 }
 
 .scene__eyebrow,
-.pressure-readout > span {
+.pressure-gauge__heading > span {
   color: #d0e4d7;
 }
 
-.pressure-readout {
-  text-align: right;
+.pressure-gauge {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 50%;
+  display: grid;
+  width: min(232px, calc(100% - 24px));
+  gap: 3px;
+  padding: 10px 12px 9px;
+  border: 1px solid rgb(203 223 205 / 26%);
+  border-radius: 15px;
+  background: linear-gradient(155deg, rgb(20 38 40 / 91%), rgb(15 29 32 / 88%));
+  box-shadow: 0 14px 30px rgb(5 13 16 / 30%), inset 0 1px rgb(255 255 255 / 5%);
+  backdrop-filter: blur(12px);
+  transform: translateX(-50%);
 }
 
-.pressure-readout strong {
-  color: #f3d9a8;
-  font-size: 1.25rem;
+.pressure-gauge__heading,
+.pressure-gauge__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pressure-gauge__heading {
+  gap: 6px;
+  color: #b7cbc2;
+  font-size: 0.61rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pressure-gauge__summary {
+  gap: 7px;
+}
+
+.pressure-gauge__heading strong {
+  color: #edf4ec;
+  font-size: 1.06rem;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
 
-.pressure-readout small {
-  font-size: 0.65rem;
+.pressure-gauge__heading small {
+  margin-left: 3px;
+  color: #a7bbb1;
+  font-size: 0.57rem;
   font-weight: 650;
+}
+
+.pressure-gauge__dial {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pressure-gauge__track,
+.pressure-gauge__band {
+  fill: none;
+  stroke-width: 9px;
+  stroke-linecap: round;
+}
+
+.pressure-gauge__track {
+  stroke: rgb(234 243 231 / 11%);
+}
+
+.pressure-gauge__band--safe {
+  stroke: #70d7ac;
+}
+
+.pressure-gauge__band--warning {
+  stroke: #efbd68;
+}
+
+.pressure-gauge__band--critical {
+  stroke: #ed776c;
+}
+
+.pressure-gauge__tick {
+  fill: #a8beb3;
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.pressure-gauge__needle {
+  fill: #9de3c4;
+  filter: drop-shadow(0 0 3px rgb(157 227 196 / 50%));
+}
+
+.pressure-gauge[data-level="warning"] .pressure-gauge__needle {
+  fill: #f2c579;
+}
+
+.pressure-gauge[data-level="critical"] .pressure-gauge__needle {
+  fill: #f0786e;
+}
+
+.pressure-gauge__hub {
+  fill: #edf3e6;
+  stroke: #1b3030;
+  stroke-width: 3px;
+}
+
+.pressure-gauge__state {
+  padding: 3px 6px;
+  border: 1px solid rgb(112 215 172 / 32%);
+  border-radius: 999px;
+  background: rgb(48 111 82 / 22%);
+  color: #9ce0b7;
+  font-size: 0.48rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.pressure-gauge[data-level="warning"] .pressure-gauge__state {
+  border-color: rgb(239 189 104 / 38%);
+  background: rgb(118 83 34 / 24%);
+  color: #f3cf8f;
+}
+
+.pressure-gauge[data-level="critical"] .pressure-gauge__state {
+  border-color: rgb(237 119 108 / 42%);
+  background: rgb(119 48 47 / 26%);
+  color: #ffaaa0;
+}
+
+.pressure-gauge__legend {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  gap: 3px;
+  color: #a6bbb1;
+  font-size: 0.47rem;
+}
+
+.pressure-gauge__legend span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.pressure-gauge__legend i {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pressure-gauge__legend small {
+  color: #7f9991;
+  font-size: 0.43rem;
+}
+
+.pressure-gauge__legend-safe {
+  color: #8bd9b0;
+}
+
+.pressure-gauge__legend-warning {
+  color: #edc17a;
+}
+
+.pressure-gauge__legend-critical {
+  color: #ee9185;
 }
 
 .station {
@@ -770,6 +925,15 @@ kbd {
     border-radius: 15px;
   }
 
+  .scene__location {
+    display: none;
+  }
+
+  .pressure-gauge {
+    width: min(210px, calc(100% - 24px));
+    padding: 8px 10px 7px;
+  }
+
   .station {
     bottom: 10px;
     width: calc(50% - 16px);
@@ -983,10 +1147,37 @@ kbd {
     display: none;
   }
 
+  .pressure-gauge {
+    top: 8px;
+    width: min(174px, calc(100% - 16px));
+    gap: 1px;
+    padding: 5px 8px;
+  }
+
+  .pressure-gauge__heading {
+    font-size: 0.49rem;
+  }
+
+  .pressure-gauge__heading strong {
+    font-size: 0.8rem;
+  }
+
+  .pressure-gauge__dial {
+    height: 24px;
+  }
+
+  .pressure-gauge__legend {
+    display: none;
+  }
+
   .station {
     bottom: 8px;
     gap: 5px;
     padding: 8px;
+  }
+
+  .station__dial {
+    display: none;
   }
 
   .station__readout {

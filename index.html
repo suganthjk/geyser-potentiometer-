@@ -102,11 +102,46 @@
             <span class="scene__eyebrow">Current site</span>
             <strong>Upper Geyser Basin</strong>
           </div>
-          <div class="pressure-readout">
-            <span>CHAMBER PRESSURE</span>
-            <strong>2.4 <small>bar</small></strong>
-          </div>
         </div>
+
+        <section
+          class="pressure-gauge"
+          data-pressure-gauge
+          data-level="safe"
+          role="meter"
+          aria-label="Geyser chamber pressure"
+          aria-valuemin="0"
+          aria-valuemax="10"
+          aria-valuenow="2.4"
+          aria-valuetext="2.4 bar, safe"
+        >
+          <div class="pressure-gauge__heading">
+            <span>Chamber pressure</span>
+            <div class="pressure-gauge__summary">
+              <strong><output data-pressure-value>2.4</output><small>bar</small></strong>
+              <span class="pressure-gauge__state" data-pressure-state>SAFE</span>
+            </div>
+          </div>
+          <svg class="pressure-gauge__dial" viewBox="0 0 220 132" preserveAspectRatio="none" aria-hidden="true">
+            <path class="pressure-gauge__track" d="M28 108A82 82 0 0 1 192 108"></path>
+            <path class="pressure-gauge__band pressure-gauge__band--safe" d="M28 108A82 82 0 0 1 85 29"></path>
+            <path class="pressure-gauge__band pressure-gauge__band--warning" d="M85 29A82 82 0 0 1 157 45"></path>
+            <path class="pressure-gauge__band pressure-gauge__band--critical" d="M157 45A82 82 0 0 1 192 108"></path>
+            <text class="pressure-gauge__tick" x="21" y="126">0</text>
+            <text class="pressure-gauge__tick" x="76" y="44">4</text>
+            <text class="pressure-gauge__tick" x="158" y="58">7</text>
+            <text class="pressure-gauge__tick" x="193" y="126">10</text>
+            <g data-pressure-needle transform="rotate(-46.8 110 108)">
+              <path class="pressure-gauge__needle" d="M110 108L106 48L114 48Z"></path>
+            </g>
+            <circle class="pressure-gauge__hub" cx="110" cy="108" r="6"></circle>
+          </svg>
+          <div class="pressure-gauge__legend" aria-label="Pressure thresholds">
+            <span class="pressure-gauge__legend-safe"><i></i>Safe <small>0-4</small></span>
+            <span class="pressure-gauge__legend-warning"><i></i>Warning <small>4-7</small></span>
+            <span class="pressure-gauge__legend-critical"><i></i>Critical <small>7-10</small></span>
+          </div>
+        </section>
 
         <section class="station station--west" data-station style="--station-accent: #65d8c0; --motor-power: 29%; --motor-output: 29%">
           <header class="station__header">

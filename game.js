@@ -231,10 +231,17 @@ function setupPowerBus() {
   const balanceInput = document.querySelector("[data-voltage-balance]");
   const balanceReadout = document.querySelector("#voltage-balance-value");
   const powerFeed = document.querySelector(".power-feed");
+  const pressureGauge = document.querySelector("[data-pressure-gauge]");
+  const pressureReadout = pressureGauge && pressureGauge.querySelector("[data-pressure-value]");
+  const pressureState = pressureGauge && pressureGauge.querySelector("[data-pressure-state]");
+  const pressureNeedle = pressureGauge && pressureGauge.querySelector("[data-pressure-needle]");
   const stations = [...document.querySelectorAll("[data-station]")];
 
-  if (!powerInput || !powerReadout || !balanceInput || !balanceReadout || !powerFeed || stations.length !== 2) {
-    throw new Error("The voltage distribution system requires a potentiometer, a balance control, and two motors.");
+  if (
+    !powerInput || !powerReadout || !balanceInput || !balanceReadout || !powerFeed ||
+    !pressureGauge || !pressureReadout || !pressureState || !pressureNeedle || stations.length !== 2
+  ) {
+    throw new Error("The voltage system requires a potentiometer, a pressure gauge, and two motors.");
   }
 
   const motors = stations.map((station, index) => {
@@ -250,6 +257,19 @@ function setupPowerBus() {
 
     return { station, index, voltageOutput, rpmReadout, dialReadout, stateReadout, toggleButton };
   });
+
+  function updatePressureGauge(pressure) {
+    const level = pressure < 4 ? "safe" : pressure < 7 ? "warning" : "critical";
+    const angle = -90 + pressure / 10 * 180;
+    const formattedPressure = pressure.toFixed(1);
+
+    pressureReadout.value = formattedPressure;
+    pressureState.textContent = level.toUpperCase();
+    pressureGauge.dataset.level = level;
+    pressureGauge.setAttribute("aria-valuenow", formattedPressure);
+    pressureGauge.setAttribute("aria-valuetext", `${formattedPressure} bar, ${level}`);
+    pressureNeedle.setAttribute("transform", `rotate(${angle} 110 108)`);
+  }
 
   function updatePowerBus() {
     const outputPercent = Number(powerInput.value);
@@ -267,11 +287,13 @@ function setupPowerBus() {
     powerFeed.style.setProperty("--motor-power", `${outputPercent}%`);
     powerFeed.style.setProperty("--motor-one-share", `${motorOneShare}%`);
 
+    const activeMotorVoltages = [];
     motors.forEach(({ station, index, voltageOutput, rpmReadout, dialReadout, stateReadout, toggleButton }) => {
       const share = index === 0 ? motorOneShare : motorTwoShare;
       const motorVoltage = totalVoltage * share / 100;
       const motorPower = motorVoltage / 12 * 100;
       const isRunning = toggleButton.getAttribute("aria-pressed") === "true";
+      activeMotorVoltages[index] = isRunning ? motorVoltage : 0;
       const rpm = isRunning ? Math.round(motorPower / 100 * 3000) : 0;
       const formattedRpm = rpm.toLocaleString();
 
@@ -285,6 +307,9 @@ function setupPowerBus() {
       station.style.setProperty("--motor-power", `${motorPower}%`);
       station.style.setProperty("--motor-output", `${isRunning ? motorPower : 0}%`);
     });
+
+    const pressure = Math.min(10, 2.4 + Math.abs(activeMotorVoltages[0] - activeMotorVoltages[1]) * 0.6);
+    updatePressureGauge(pressure);
   }
 
   powerInput.addEventListener("input", updatePowerBus);
