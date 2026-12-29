@@ -13,6 +13,7 @@ let powerSystemUpdate = null;
 let resourceUpdateTime = 0;
 let activeLevelNumber = 1;
 let isErupting = false;
+let blockedStationIndex = -1;
 
 function resizeCanvas() {
   const bounds = canvas.getBoundingClientRect();
@@ -66,7 +67,37 @@ function render() {
   }
   drawGeyser();
   drawPool();
+  if (isErupting && blockedStationIndex >= 0) {
+    drawRouteObstacles(blockedStationIndex);
+  }
   drawForeground();
+}
+
+function drawRouteObstacles(stationIndex) {
+  const baseX = stationIndex === 0 ? width * 0.24 : width * 0.76;
+  const baseY = height * 0.78;
+  context.save();
+  context.fillStyle = "#3b2c2a";
+  context.strokeStyle = "rgb(240 123 105 / 75%)";
+  context.lineWidth = 2;
+
+  const rocks = [
+    { dx: -26, dy: 6, r: 16 },
+    { dx: 0, dy: -4, r: 21 },
+    { dx: 24, dy: 8, r: 14 }
+  ];
+  rocks.forEach(({ dx, dy, r }) => {
+    context.beginPath();
+    context.arc(baseX + dx, baseY + dy, r, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+  });
+
+  context.fillStyle = "#ffb4a6";
+  context.font = "700 11px system-ui, sans-serif";
+  context.textAlign = "center";
+  context.fillText("ROUTE BLOCKED", baseX, baseY - 30);
+  context.restore();
 }
 
 function drawVolcanicFissures() {
@@ -349,6 +380,7 @@ function setupPowerBus() {
   let steamPressure = LEVELS[1].startPressure;
   let safeHoldTime = 0;
   let eruptionCycleTime = 0;
+  let eruptionCount = 0;
   let levelState = "playing";
   const motors = stations.map((station, index) => {
     const voltageOutput = station.querySelector("[data-station-voltage]");
@@ -449,7 +481,9 @@ function setupPowerBus() {
     steamPressure = cfg.startPressure;
     safeHoldTime = 0;
     eruptionCycleTime = 0;
+    eruptionCount = 0;
     isErupting = false;
+    blockedStationIndex = -1;
     levelState = "playing";
     if (levelModal) {
       levelModal.hidden = true;
@@ -521,11 +555,16 @@ function setupPowerBus() {
       pot.input.setAttribute("aria-valuetext", `${outputPercent} percent setting, ${motorVoltage.toFixed(2)} volts`);
       pot.unit.style.setProperty("--motor-power", `${outputPercent}%`);
 
+      const isBlocked = isErupting && index === blockedStationIndex;
+      toggleButton.disabled = isBlocked;
+      if (twinSplitInput) twinSplitInput.disabled = isBlocked;
+      station.classList.toggle("is-blocked", isBlocked);
+
       voltageOutput.value = `${motorVoltage.toFixed(2)} V`;
       rpmReadout.value = formattedRpm;
       dialReadout.textContent = formattedRpm;
-      stateReadout.textContent = !isRunning ? "STOPPED" : motorVoltage > 0 ? "ONLINE" : "NO POWER";
-      stateReadout.classList.toggle("is-stopped", !isRunning || motorVoltage === 0);
+      stateReadout.textContent = isBlocked ? "BLOCKED" : !isRunning ? "STOPPED" : motorVoltage > 0 ? "ONLINE" : "NO POWER";
+      stateReadout.classList.toggle("is-stopped", isBlocked || !isRunning || motorVoltage === 0);
       toggleButton.textContent = isRunning ? "Stop motor" : "Start motor";
       toggleButton.setAttribute("aria-pressed", String(isRunning));
       station.style.setProperty("--motor-power", `${motorPower}%`);
@@ -534,9 +573,16 @@ function setupPowerBus() {
 
     if (deltaTime > 0) {
       const cfg = LEVELS[activeLevelNumber];
+      const wasErupting = isErupting;
       eruptionCycleTime = (eruptionCycleTime + deltaTime) % cfg.eruptionPeriod;
       const calmDuration = cfg.eruptionPeriod - cfg.eruptionDuration;
       isErupting = eruptionCycleTime >= calmDuration;
+      if (isErupting && !wasErupting) {
+        blockedStationIndex = eruptionCount % 2;
+        eruptionCount += 1;
+      } else if (!isErupting) {
+        blockedStationIndex = -1;
+      }
       const eruptionRate = isErupting ? cfg.eruptionBoost : 0;
 
       if (eruptionStatus && eruptionReadout) {

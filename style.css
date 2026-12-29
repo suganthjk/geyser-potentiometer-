@@ -1536,3 +1536,12 @@ kbd {
   background: rgb(240 123 105 / 22%);
   color: #ffb4a6;
 }
+
+.station.is-blocked {
+  border-color: rgb(240 123 105 / 60%);
+}
+
+.station.is-blocked .station__toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
