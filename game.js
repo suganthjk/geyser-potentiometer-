@@ -14,6 +14,13 @@ let resourceUpdateTime = 0;
 let activeLevelNumber = 1;
 let isErupting = false;
 let blockedStationIndex = -1;
+const maintenanceProbe = {
+  xRatio: 0.35,
+  yRatio: 0.78,
+  vxRatio: 0.14,
+  r: 10,
+  hitTimer: 0
+};
 
 function resizeCanvas() {
   const bounds = canvas.getBoundingClientRect();
@@ -29,6 +36,29 @@ function resizeCanvas() {
 
 function update(deltaTime) {
   elapsedTime += deltaTime;
+
+  maintenanceProbe.xRatio += maintenanceProbe.vxRatio * deltaTime;
+  if (maintenanceProbe.xRatio < 0.12) {
+    maintenanceProbe.xRatio = 0.12;
+    maintenanceProbe.vxRatio = Math.abs(maintenanceProbe.vxRatio);
+  } else if (maintenanceProbe.xRatio > 0.88) {
+    maintenanceProbe.xRatio = 0.88;
+    maintenanceProbe.vxRatio = -Math.abs(maintenanceProbe.vxRatio);
+  }
+  if (maintenanceProbe.hitTimer > 0) {
+    maintenanceProbe.hitTimer = Math.max(0, maintenanceProbe.hitTimer - deltaTime);
+  }
+
+  if (isErupting && blockedStationIndex >= 0 && width > 0 && height > 0) {
+    const px = width * maintenanceProbe.xRatio;
+    const py = height * maintenanceProbe.yRatio;
+    const obstacles = getEruptionObstacles(blockedStationIndex);
+    const hit = obstacles.some((obs) => Math.hypot(px - obs.x, py - obs.y) < maintenanceProbe.r + obs.r);
+    if (hit && maintenanceProbe.hitTimer <= 0) {
+      maintenanceProbe.vxRatio *= -1;
+      maintenanceProbe.hitTimer = 0.45;
+    }
+  }
 
   if (powerSystemUpdate) {
     resourceUpdateTime += deltaTime;
@@ -70,7 +100,41 @@ function render() {
   if (isErupting && blockedStationIndex >= 0) {
     drawRouteObstacles(blockedStationIndex);
   }
+  drawMaintenanceProbe();
   drawForeground();
+}
+
+function getEruptionObstacles(stationIndex) {
+  const baseX = stationIndex === 0 ? width * 0.24 : width * 0.76;
+  const baseY = height * 0.78;
+  return [
+    { x: baseX - 26, y: baseY + 6, r: 16 },
+    { x: baseX, y: baseY - 4, r: 21 },
+    { x: baseX + 24, y: baseY + 8, r: 14 }
+  ];
+}
+
+function drawMaintenanceProbe() {
+  const px = width * maintenanceProbe.xRatio;
+  const py = height * maintenanceProbe.yRatio;
+  const isHit = maintenanceProbe.hitTimer > 0;
+
+  context.save();
+  if (isHit) {
+    context.beginPath();
+    context.arc(px, py, maintenanceProbe.r + 8, 0, Math.PI * 2);
+    context.strokeStyle = "rgb(240 123 105 / 85%)";
+    context.lineWidth = 2;
+    context.stroke();
+  }
+  context.beginPath();
+  context.arc(px, py, maintenanceProbe.r, 0, Math.PI * 2);
+  context.fillStyle = isHit ? "#f07b69" : "#65d8c0";
+  context.fill();
+  context.lineWidth = 2;
+  context.strokeStyle = "#101820";
+  context.stroke();
+  context.restore();
 }
 
 function drawRouteObstacles(stationIndex) {
@@ -81,14 +145,9 @@ function drawRouteObstacles(stationIndex) {
   context.strokeStyle = "rgb(240 123 105 / 75%)";
   context.lineWidth = 2;
 
-  const rocks = [
-    { dx: -26, dy: 6, r: 16 },
-    { dx: 0, dy: -4, r: 21 },
-    { dx: 24, dy: 8, r: 14 }
-  ];
-  rocks.forEach(({ dx, dy, r }) => {
+  getEruptionObstacles(stationIndex).forEach(({ x, y, r }) => {
     context.beginPath();
-    context.arc(baseX + dx, baseY + dy, r, 0, Math.PI * 2);
+    context.arc(x, y, r, 0, Math.PI * 2);
     context.fill();
     context.stroke();
   });
