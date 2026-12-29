@@ -46,10 +46,10 @@
             </div>
           </div>
         </div>
-        <div class="potentiometer">
+        <div class="potentiometer" data-potentiometer="0" style="--motor-power: 29%">
           <div class="potentiometer__heading">
-            <label for="shared-power">Steam vent potentiometer</label>
-            <output id="shared-power-value">6.96 V</output>
+            <label for="potentiometer-1">Potentiometer 01 — Circulation pump</label>
+            <output id="potentiometer-1-value" data-potentiometer-value>3.48 V</output>
           </div>
           <div class="potentiometer__slider">
             <svg class="potentiometer__circuit" viewBox="0 0 240 36" aria-hidden="true">
@@ -65,14 +65,14 @@
             </div>
             <input
               class="potentiometer__input"
-              id="shared-power"
+              id="potentiometer-1"
               type="range"
               min="0"
               max="100"
-              value="58"
-              aria-label="Potentiometer output voltage"
-              aria-valuetext="6.96 volts"
-              data-shared-power
+              value="29"
+              aria-label="Potentiometer 01 output voltage for Circulation pump"
+              aria-valuetext="3.48 volts"
+              data-potentiometer-input
             >
           </div>
           <div class="potentiometer__scale" aria-hidden="true">
@@ -80,24 +80,38 @@
             <span>12 V</span>
           </div>
         </div>
-        <div class="voltage-distribution">
-          <div class="voltage-distribution__heading">
-            <label for="voltage-balance">Motor voltage split</label>
-            <output id="voltage-balance-value">50% / 50%</output>
+        <div class="potentiometer" data-potentiometer="1" style="--motor-power: 29%">
+          <div class="potentiometer__heading">
+            <label for="potentiometer-2">Potentiometer 02 — Vent regulator</label>
+            <output id="potentiometer-2-value" data-potentiometer-value>3.48 V</output>
           </div>
-          <div class="voltage-distribution__range">
-            <span>01</span>
+          <div class="potentiometer__slider">
+            <svg class="potentiometer__circuit" viewBox="0 0 240 36" aria-hidden="true">
+              <path class="potentiometer__lead" d="M10 19H34 M206 19H230"></path>
+              <path class="potentiometer__resistance" d="M34 19L42 8 50 30 58 8 66 30 74 8 82 30 90 8 98 30 106 8 114 30 122 8 130 30 138 8 146 30 154 8 162 30 170 8 178 30 186 8 194 30 206 19"></path>
+              <circle class="potentiometer__terminal" cx="10" cy="19" r="4"></circle>
+              <circle class="potentiometer__terminal" cx="230" cy="19" r="4"></circle>
+            </svg>
+            <div class="potentiometer__travel" aria-hidden="true">
+              <span class="potentiometer__wiper">
+                <span class="potentiometer__contact"></span>
+              </span>
+            </div>
             <input
-              id="voltage-balance"
+              class="potentiometer__input"
+              id="potentiometer-2"
               type="range"
               min="0"
               max="100"
-              value="50"
-              aria-label="Percentage of potentiometer voltage sent to motor one"
-              aria-valuetext="50 percent to motor one, 50 percent to motor two"
-              data-voltage-balance
+              value="29"
+              aria-label="Potentiometer 02 output voltage for Vent regulator"
+              aria-valuetext="3.48 volts"
+              data-potentiometer-input
             >
-            <span>02</span>
+          </div>
+          <div class="potentiometer__scale" aria-hidden="true">
+            <span>0 V</span>
+            <span>12 V</span>
           </div>
         </div>
       </section>

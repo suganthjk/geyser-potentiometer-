@@ -271,13 +271,14 @@ function gameLoop(timestamp) {
 }
 
 function setupPowerBus() {
-  const powerInput = document.querySelector("[data-shared-power]");
-  const powerReadout = document.querySelector("#shared-power-value");
+  const potentiometers = [...document.querySelectorAll("[data-potentiometer]")].map((unit) => ({
+    unit,
+    input: unit.querySelector("[data-potentiometer-input]"),
+    readout: unit.querySelector("[data-potentiometer-value]")
+  }));
   const reserveMeter = document.querySelector("[data-voltage-reserve-meter]");
   const reserveReadout = reserveMeter && reserveMeter.querySelector("[data-voltage-reserve]");
   const reserveFill = reserveMeter && reserveMeter.querySelector("[data-voltage-reserve-fill]");
-  const balanceInput = document.querySelector("[data-voltage-balance]");
-  const balanceReadout = document.querySelector("#voltage-balance-value");
   const powerFeed = document.querySelector(".power-feed");
   const pressureGauge = document.querySelector("[data-pressure-gauge]");
   const pressureReadout = pressureGauge && pressureGauge.querySelector("[data-pressure-value]");
@@ -301,11 +302,11 @@ function setupPowerBus() {
   const levelNextButton = document.querySelector("[data-level-next]");
 
   if (
-    !powerInput || !powerReadout || !reserveMeter || !reserveReadout || !reserveFill ||
-    !balanceInput || !balanceReadout || !powerFeed ||
+    potentiometers.length !== 2 || potentiometers.some((p) => !p.input || !p.readout) ||
+    !reserveMeter || !reserveReadout || !reserveFill || !powerFeed ||
     !pressureGauge || !pressureReadout || !pressureState || !pressureNeedle || stations.length !== 2
   ) {
-    throw new Error("The resource system requires a voltage reserve, potentiometer, pressure gauge, and two motors.");
+    throw new Error("The resource system requires a voltage reserve, two potentiometers, pressure gauge, and two motors.");
   }
 
   const LEVELS = {
@@ -435,17 +436,13 @@ function setupPowerBus() {
     if (levelState !== "playing") {
       return;
     }
-    const outputPercent = Number(powerInput.value);
-    const motorOneShare = Number(balanceInput.value);
-    const motorTwoShare = 100 - motorOneShare;
-    const requestedVoltage = 12 * outputPercent / 100;
 
     if (deltaTime > 0) {
-      const voltageBeforeUpdate = requestedVoltage * voltageReserve / 100;
       const activeLoad = motors.reduce((load, motor) => {
         const isRunning = motor.toggleButton.getAttribute("aria-pressed") === "true";
-        const share = motor.index === 0 ? motorOneShare : motorTwoShare;
-        return load + (isRunning ? voltageBeforeUpdate * share / 100 / 12 : 0);
+        const potPercent = Number(potentiometers[motor.index].input.value);
+        const motorVoltageBefore = (12 * potPercent / 100) * voltageReserve / 100;
+        return load + (isRunning ? motorVoltageBefore / 12 : 0);
       }, 0);
 
       voltageReserve = activeLoad > 0
@@ -453,33 +450,28 @@ function setupPowerBus() {
         : Math.min(100, voltageReserve + 4 * deltaTime);
     }
 
-    const totalVoltage = requestedVoltage * voltageReserve / 100;
     const reservePercent = Math.round(voltageReserve);
-
-    powerReadout.value = `${totalVoltage.toFixed(2)} V`;
-    powerInput.setAttribute("aria-valuetext", `${outputPercent} percent setting, ${totalVoltage.toFixed(2)} volts available`);
     reserveReadout.value = String(reservePercent);
     reserveMeter.setAttribute("aria-valuenow", String(reservePercent));
     reserveMeter.setAttribute("aria-valuetext", `${reservePercent} percent`);
     reserveMeter.dataset.level = voltageReserve < 15 ? "critical" : voltageReserve < 35 ? "warning" : "safe";
     reserveFill.style.width = `${voltageReserve}%`;
-    balanceReadout.value = `${motorOneShare}% / ${motorTwoShare}%`;
-    balanceInput.setAttribute(
-      "aria-valuetext",
-      `${motorOneShare} percent to motor one, ${motorTwoShare} percent to motor two`
-    );
-    powerFeed.style.setProperty("--motor-power", `${outputPercent}%`);
-    powerFeed.style.setProperty("--motor-one-share", `${motorOneShare}%`);
 
     const activeMotorVoltages = [];
     motors.forEach(({ station, index, voltageOutput, rpmReadout, dialReadout, stateReadout, toggleButton }) => {
-      const share = index === 0 ? motorOneShare : motorTwoShare;
-      const motorVoltage = totalVoltage * share / 100;
+      const pot = potentiometers[index];
+      const outputPercent = Number(pot.input.value);
+      const requestedVoltage = 12 * outputPercent / 100;
+      const motorVoltage = requestedVoltage * voltageReserve / 100;
       const motorPower = motorVoltage / 12 * 100;
       const isRunning = toggleButton.getAttribute("aria-pressed") === "true";
       activeMotorVoltages[index] = isRunning ? motorVoltage : 0;
       const rpm = isRunning ? Math.round(motorPower / 100 * 3000) : 0;
       const formattedRpm = rpm.toLocaleString();
+
+      pot.readout.value = `${motorVoltage.toFixed(2)} V`;
+      pot.input.setAttribute("aria-valuetext", `${outputPercent} percent setting, ${motorVoltage.toFixed(2)} volts`);
+      pot.unit.style.setProperty("--motor-power", `${outputPercent}%`);
 
       voltageOutput.value = `${motorVoltage.toFixed(2)} V`;
       rpmReadout.value = formattedRpm;
@@ -531,8 +523,9 @@ function setupPowerBus() {
   });
   applyLevelMetadata();
 
-  powerInput.addEventListener("input", updatePowerBus);
-  balanceInput.addEventListener("input", updatePowerBus);
+  potentiometers.forEach(({ input }) => {
+    input.addEventListener("input", () => updatePowerBus());
+  });
   motors.forEach(({ toggleButton }) => {
     toggleButton.addEventListener("click", () => {
       const isRunning = toggleButton.getAttribute("aria-pressed") === "true";
