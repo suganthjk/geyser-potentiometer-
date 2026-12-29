@@ -524,6 +524,7 @@ function setupPowerBus() {
     reserveFill.style.width = `${voltageReserve}%`;
 
     const activeMotorVoltages = [];
+    let distributionPenaltyRate = 0;
     motors.forEach(({
       station, index, voltageOutput, rpmReadout, dialReadout, stateReadout, toggleButton,
       twinSplitInput, twinSplitValue, voltageAOut, voltageBOut, rpmAOut, rpmBOut
@@ -540,6 +541,12 @@ function setupPowerBus() {
 
       const shareA = twinSplitInput ? Number(twinSplitInput.value) : 50;
       const shareB = 100 - shareA;
+      const imbalance = Math.abs(shareA - 50) / 50;
+      const isImbalanced = isRunning && motorVoltage > 0 && imbalance > 0.2;
+      if (isImbalanced) {
+        distributionPenaltyRate += imbalance * (motorVoltage / 12) * 0.6;
+      }
+      station.classList.toggle("is-imbalanced", isImbalanced);
       const voltageA = motorVoltage * shareA / 100;
       const voltageB = motorVoltage * shareB / 100;
       const rpmA = isRunning ? Math.round((voltageA / 12) * 3000) : 0;
@@ -600,7 +607,10 @@ function setupPowerBus() {
       const naturalPressureRecovery = (2.4 - steamPressure) * 0.03;
       steamPressure = Math.max(
         0,
-        Math.min(10, steamPressure + (pumpPressureRate + naturalPressureRecovery + cfg.surgeRate + eruptionRate) * deltaTime)
+        Math.min(
+          10,
+          steamPressure + (pumpPressureRate + naturalPressureRecovery + cfg.surgeRate + eruptionRate + distributionPenaltyRate) * deltaTime
+        )
       );
 
       if (steamPressure < 4) {

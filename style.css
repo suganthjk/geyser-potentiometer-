@@ -1545,3 +1545,12 @@ kbd {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.station.is-imbalanced .station__twin-split {
+  color: #f0ad69;
+}
+
+.station.is-imbalanced .station__twin-head {
+  color: #f0ad69;
+  font-weight: 700;
+}
