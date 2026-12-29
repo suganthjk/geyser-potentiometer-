@@ -1491,3 +1491,31 @@ kbd {
 .level-modal__button--secondary {
   background: #f0ad69;
 }
+
+.station__twin-split {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+  font-size: 0.78rem;
+}
+
+.station__twin-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  color: #c5d6d2;
+}
+
+.station__twin-split input[type="range"] {
+  width: 100%;
+  accent-color: var(--station-accent, #65d8c0);
+}
+
+.station__twin-readouts {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  color: #9fb7b2;
+  font-size: 0.72rem;
+}

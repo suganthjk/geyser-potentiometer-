@@ -232,6 +232,17 @@
             <span>Voltage received</span>
             <output data-station-voltage>3.48 V</output>
           </div>
+          <div class="station__twin-split">
+            <div class="station__twin-head">
+              <label for="twin-split-1">Twin A / B split</label>
+              <output data-twin-split-value>50% / 50%</output>
+            </div>
+            <input id="twin-split-1" type="range" min="0" max="100" value="50" aria-label="Circulation pump twin motor voltage split" data-twin-split>
+            <div class="station__twin-readouts">
+              <span>A: <output data-voltage-a>1.74 V</output> (<output data-rpm-a>435</output> RPM)</span>
+              <span>B: <output data-voltage-b>1.74 V</output> (<output data-rpm-b>435</output> RPM)</span>
+            </div>
+          </div>
           <button class="station__toggle" type="button" aria-label="Toggle circulation pump motor" aria-pressed="true" data-motor-toggle>
             Stop motor
           </button>
@@ -258,6 +269,17 @@
           <div class="station__control">
             <span>Voltage received</span>
             <output data-station-voltage>3.48 V</output>
+          </div>
+          <div class="station__twin-split">
+            <div class="station__twin-head">
+              <label for="twin-split-2">Twin A / B split</label>
+              <output data-twin-split-value>50% / 50%</output>
+            </div>
+            <input id="twin-split-2" type="range" min="0" max="100" value="50" aria-label="Vent regulator twin motor voltage split" data-twin-split>
+            <div class="station__twin-readouts">
+              <span>A: <output data-voltage-a>1.74 V</output> (<output data-rpm-a>435</output> RPM)</span>
+              <span>B: <output data-voltage-b>1.74 V</output> (<output data-rpm-b>435</output> RPM)</span>
+            </div>
           </div>
           <button class="station__toggle" type="button" aria-label="Toggle vent regulator motor" aria-pressed="true" data-motor-toggle>
             Stop motor

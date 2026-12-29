@@ -346,12 +346,32 @@ function setupPowerBus() {
     const dialReadout = station.querySelector("[data-rpm-dial]");
     const stateReadout = station.querySelector("[data-running-state]");
     const toggleButton = station.querySelector("[data-motor-toggle]");
+    const twinSplitInput = station.querySelector("[data-twin-split]");
+    const twinSplitValue = station.querySelector("[data-twin-split-value]");
+    const voltageAOut = station.querySelector("[data-voltage-a]");
+    const voltageBOut = station.querySelector("[data-voltage-b]");
+    const rpmAOut = station.querySelector("[data-rpm-a]");
+    const rpmBOut = station.querySelector("[data-rpm-b]");
 
     if (!voltageOutput || !rpmReadout || !dialReadout || !stateReadout || !toggleButton) {
       throw new Error("A motor station is missing one or more required controls.");
     }
 
-    return { station, index, voltageOutput, rpmReadout, dialReadout, stateReadout, toggleButton };
+    return {
+      station,
+      index,
+      voltageOutput,
+      rpmReadout,
+      dialReadout,
+      stateReadout,
+      toggleButton,
+      twinSplitInput,
+      twinSplitValue,
+      voltageAOut,
+      voltageBOut,
+      rpmAOut,
+      rpmBOut
+    };
   });
 
   function updatePressureGauge(pressure) {
@@ -458,7 +478,10 @@ function setupPowerBus() {
     reserveFill.style.width = `${voltageReserve}%`;
 
     const activeMotorVoltages = [];
-    motors.forEach(({ station, index, voltageOutput, rpmReadout, dialReadout, stateReadout, toggleButton }) => {
+    motors.forEach(({
+      station, index, voltageOutput, rpmReadout, dialReadout, stateReadout, toggleButton,
+      twinSplitInput, twinSplitValue, voltageAOut, voltageBOut, rpmAOut, rpmBOut
+    }) => {
       const pot = potentiometers[index];
       const outputPercent = Number(pot.input.value);
       const requestedVoltage = 12 * outputPercent / 100;
@@ -468,6 +491,19 @@ function setupPowerBus() {
       activeMotorVoltages[index] = isRunning ? motorVoltage : 0;
       const rpm = isRunning ? Math.round(motorPower / 100 * 3000) : 0;
       const formattedRpm = rpm.toLocaleString();
+
+      const shareA = twinSplitInput ? Number(twinSplitInput.value) : 50;
+      const shareB = 100 - shareA;
+      const voltageA = motorVoltage * shareA / 100;
+      const voltageB = motorVoltage * shareB / 100;
+      const rpmA = isRunning ? Math.round((voltageA / 12) * 3000) : 0;
+      const rpmB = isRunning ? Math.round((voltageB / 12) * 3000) : 0;
+
+      if (twinSplitValue) twinSplitValue.value = `${shareA}% / ${shareB}%`;
+      if (voltageAOut) voltageAOut.value = `${voltageA.toFixed(2)} V`;
+      if (voltageBOut) voltageBOut.value = `${voltageB.toFixed(2)} V`;
+      if (rpmAOut) rpmAOut.value = rpmA.toLocaleString();
+      if (rpmBOut) rpmBOut.value = rpmB.toLocaleString();
 
       pot.readout.value = `${motorVoltage.toFixed(2)} V`;
       pot.input.setAttribute("aria-valuetext", `${outputPercent} percent setting, ${motorVoltage.toFixed(2)} volts`);
@@ -526,7 +562,10 @@ function setupPowerBus() {
   potentiometers.forEach(({ input }) => {
     input.addEventListener("input", () => updatePowerBus());
   });
-  motors.forEach(({ toggleButton }) => {
+  motors.forEach(({ toggleButton, twinSplitInput }) => {
+    if (twinSplitInput) {
+      twinSplitInput.addEventListener("input", () => updatePowerBus());
+    }
     toggleButton.addEventListener("click", () => {
       const isRunning = toggleButton.getAttribute("aria-pressed") === "true";
       toggleButton.setAttribute("aria-pressed", String(!isRunning));
