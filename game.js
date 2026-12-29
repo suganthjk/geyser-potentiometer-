@@ -228,51 +228,67 @@ function gameLoop(timestamp) {
 function setupPowerBus() {
   const powerInput = document.querySelector("[data-shared-power]");
   const powerReadout = document.querySelector("#shared-power-value");
+  const balanceInput = document.querySelector("[data-voltage-balance]");
+  const balanceReadout = document.querySelector("#voltage-balance-value");
   const powerFeed = document.querySelector(".power-feed");
   const stations = [...document.querySelectorAll("[data-station]")];
 
-  if (!powerInput || !powerReadout || !powerFeed || stations.length !== 2) {
-    throw new Error("The shared potentiometer power bus requires one input and two motor stations.");
+  if (!powerInput || !powerReadout || !balanceInput || !balanceReadout || !powerFeed || stations.length !== 2) {
+    throw new Error("The voltage distribution system requires a potentiometer, a balance control, and two motors.");
   }
 
-  const motors = stations.map((station) => {
-    const powerOutput = station.querySelector("[data-station-power]");
+  const motors = stations.map((station, index) => {
+    const voltageOutput = station.querySelector("[data-station-voltage]");
     const rpmReadout = station.querySelector("[data-rpm]");
     const dialReadout = station.querySelector("[data-rpm-dial]");
     const stateReadout = station.querySelector("[data-running-state]");
     const toggleButton = station.querySelector("[data-motor-toggle]");
 
-    if (!powerOutput || !rpmReadout || !dialReadout || !stateReadout || !toggleButton) {
+    if (!voltageOutput || !rpmReadout || !dialReadout || !stateReadout || !toggleButton) {
       throw new Error("A motor station is missing one or more required controls.");
     }
 
-    return { station, powerOutput, rpmReadout, dialReadout, stateReadout, toggleButton };
+    return { station, index, voltageOutput, rpmReadout, dialReadout, stateReadout, toggleButton };
   });
 
   function updatePowerBus() {
-    const power = Number(powerInput.value);
-    powerReadout.value = `${power}%`;
-    powerInput.setAttribute("aria-valuetext", `${power} percent`);
-    powerFeed.style.setProperty("--motor-power", `${power}%`);
+    const outputPercent = Number(powerInput.value);
+    const motorOneShare = Number(balanceInput.value);
+    const motorTwoShare = 100 - motorOneShare;
+    const totalVoltage = 12 * outputPercent / 100;
 
-    motors.forEach(({ station, powerOutput, rpmReadout, dialReadout, stateReadout, toggleButton }) => {
+    powerReadout.value = `${totalVoltage.toFixed(2)} V`;
+    powerInput.setAttribute("aria-valuetext", `${totalVoltage.toFixed(2)} volts`);
+    balanceReadout.value = `${motorOneShare}% / ${motorTwoShare}%`;
+    balanceInput.setAttribute(
+      "aria-valuetext",
+      `${motorOneShare} percent to motor one, ${motorTwoShare} percent to motor two`
+    );
+    powerFeed.style.setProperty("--motor-power", `${outputPercent}%`);
+    powerFeed.style.setProperty("--motor-one-share", `${motorOneShare}%`);
+
+    motors.forEach(({ station, index, voltageOutput, rpmReadout, dialReadout, stateReadout, toggleButton }) => {
+      const share = index === 0 ? motorOneShare : motorTwoShare;
+      const motorVoltage = totalVoltage * share / 100;
+      const motorPower = motorVoltage / 12 * 100;
       const isRunning = toggleButton.getAttribute("aria-pressed") === "true";
-      const rpm = isRunning ? Math.round(power * 30) : 0;
+      const rpm = isRunning ? Math.round(motorPower / 100 * 3000) : 0;
       const formattedRpm = rpm.toLocaleString();
 
-      powerOutput.value = `${power}%`;
+      voltageOutput.value = `${motorVoltage.toFixed(2)} V`;
       rpmReadout.value = formattedRpm;
       dialReadout.textContent = formattedRpm;
-      stateReadout.textContent = isRunning ? "ONLINE" : "STOPPED";
-      stateReadout.classList.toggle("is-stopped", !isRunning);
+      stateReadout.textContent = !isRunning ? "STOPPED" : motorVoltage > 0 ? "ONLINE" : "NO POWER";
+      stateReadout.classList.toggle("is-stopped", !isRunning || motorVoltage === 0);
       toggleButton.textContent = isRunning ? "Stop motor" : "Start motor";
       toggleButton.setAttribute("aria-pressed", String(isRunning));
-      station.style.setProperty("--motor-power", `${power}%`);
-      station.style.setProperty("--motor-output", `${isRunning ? power : 0}%`);
+      station.style.setProperty("--motor-power", `${motorPower}%`);
+      station.style.setProperty("--motor-output", `${isRunning ? motorPower : 0}%`);
     });
   }
 
   powerInput.addEventListener("input", updatePowerBus);
+  balanceInput.addEventListener("input", updatePowerBus);
   motors.forEach(({ toggleButton }) => {
     toggleButton.addEventListener("click", () => {
       const isRunning = toggleButton.getAttribute("aria-pressed") === "true";

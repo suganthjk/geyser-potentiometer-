@@ -181,34 +181,90 @@ h1 {
   white-space: nowrap;
 }
 
-.power-feed__distribution {
+.voltage-distribution {
   display: grid;
-  gap: 8px;
-  justify-items: end;
+  gap: 5px;
 }
 
-.power-feed__motors {
+.voltage-distribution__heading {
   display: flex;
   align-items: center;
-  gap: 14px;
-}
-
-.power-feed__motors span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #c4d2cb;
-  font-size: 0.63rem;
+  justify-content: space-between;
+  gap: 5px;
+  color: #b6c8c0;
+  font-size: 0.61rem;
   font-weight: 650;
   white-space: nowrap;
 }
 
-.power-feed__motors i {
-  width: 7px;
-  height: 7px;
+.voltage-distribution__heading output {
+  color: #f0c38b;
+  font-size: 0.58rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.voltage-distribution__range {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  color: #86a09b;
+  font-size: 0.55rem;
+  font-weight: 750;
+}
+
+.voltage-distribution__range input {
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.voltage-distribution__range input::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #65d8c0 0 var(--motor-one-share, 50%),
+    #f0ad69 var(--motor-one-share, 50%) 100%
+  );
+}
+
+.voltage-distribution__range input::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #65d8c0 0 var(--motor-one-share, 50%),
+    #f0ad69 var(--motor-one-share, 50%) 100%
+  );
+}
+
+.voltage-distribution__range input::-webkit-slider-thumb {
+  width: 13px;
+  height: 13px;
+  appearance: none;
+  border: 2px solid #142326;
   border-radius: 50%;
-  background: #83e2ae;
-  box-shadow: 0 0 9px rgb(131 226 174 / 60%);
+  background: #f2f4e9;
+  box-shadow: 0 0 0 1px #f2f4e9;
+}
+
+.voltage-distribution__range input::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: 2px solid #142326;
+  border-radius: 50%;
+  background: #f2f4e9;
+  box-shadow: 0 0 0 1px #f2f4e9;
+}
+
+.voltage-distribution__range input:focus-visible {
+  outline: 2px solid #edf4f2;
+  outline-offset: 3px;
 }
 
 .scene {
@@ -674,22 +730,16 @@ kbd {
     font-size: 0.72rem;
   }
 
-  .power-feed__distribution {
+  .voltage-distribution__heading {
+    font-size: 0.54rem;
+  }
+
+  .voltage-distribution__heading output {
+    font-size: 0.51rem;
+  }
+
+  .voltage-distribution__range {
     gap: 5px;
-  }
-
-  .power-feed__motors {
-    gap: 8px;
-  }
-
-  .power-feed__motors span {
-    gap: 4px;
-    font-size: 0.57rem;
-  }
-
-  .power-feed__motors i {
-    width: 6px;
-    height: 6px;
   }
 
   .power-feed .potentiometer {
@@ -856,12 +906,12 @@ kbd {
     font-size: 0.84rem;
   }
 
-  .power-feed__motors {
-    gap: 6px;
+  .voltage-distribution__heading {
+    font-size: 0.5rem;
   }
 
-  .power-feed__motors span {
-    font-size: 0.51rem;
+  .voltage-distribution__heading output {
+    font-size: 0.48rem;
   }
 
   .potentiometer__heading {
@@ -933,12 +983,6 @@ kbd {
     display: none;
   }
 
-  .scene__hud {
-    top: 10px;
-    right: 12px;
-    left: 12px;
-  }
-
   .station {
     bottom: 8px;
     gap: 5px;
@@ -970,28 +1014,35 @@ kbd {
 
 @media (max-height: 500px) and (max-width: 700px) {
   .power-feed {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .power-feed__source {
-    gap: 5px;
-  }
-
-  .power-feed__icon {
-    width: 24px;
-    height: 24px;
-  }
-
-  .power-feed__source strong {
-    font-size: 0.6rem;
-  }
-
-  .power-feed__distribution {
     display: none;
   }
 
-  .power-feed .potentiometer {
+  .power-feed__distribution {
+    display: grid;
     grid-column: 2;
+    grid-row: 1;
+  }
+
+  .power-feed .potentiometer {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .power-feed .potentiometer__heading {
+    gap: 3px;
+    font-size: 0.49rem;
+  }
+
+  .voltage-distribution__heading {
+    font-size: 0.48rem;
+  }
+
+  .voltage-distribution__heading output {
+    font-size: 0.46rem;
   }
 
   .power-feed .potentiometer__slider {
