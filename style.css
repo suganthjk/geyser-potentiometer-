@@ -1457,3 +1457,37 @@ kbd {
 .level-modal[data-outcome="lost"] .level-modal__button {
   background: #f0ad69;
 }
+
+.level-panel__switcher {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.level-panel__switcher button {
+  padding: 2px 7px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 6px;
+  background: transparent;
+  color: #c5d6d2;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.level-panel__switcher button.is-active {
+  border-color: #65d8c0;
+  background: rgb(101 216 192 / 18%);
+  color: #65d8c0;
+}
+
+.level-modal__actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.level-modal__button--secondary {
+  background: #f0ad69;
+}

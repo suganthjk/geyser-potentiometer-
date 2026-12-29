@@ -11,6 +11,7 @@ let previousFrameTime = 0;
 let elapsedTime = 0;
 let powerSystemUpdate = null;
 let resourceUpdateTime = 0;
+let activeLevelNumber = 1;
 
 function resizeCanvas() {
   const bounds = canvas.getBoundingClientRect();
@@ -57,16 +58,50 @@ function render() {
 
   drawSteam(width * 0.18, height * 0.58, height * 0.2, 0.3);
   drawSteam(width * 0.83, height * 0.56, height * 0.25, 2.1);
+  if (activeLevelNumber === 2) {
+    drawSteam(width * 0.34, height * 0.63, height * 0.18, 1.2);
+    drawSteam(width * 0.68, height * 0.61, height * 0.22, 3.4);
+    drawVolcanicFissures();
+  }
   drawGeyser();
   drawPool();
   drawForeground();
 }
 
+function drawVolcanicFissures() {
+  const pulse = 0.45 + 0.35 * Math.sin(elapsedTime * 2.4);
+  context.save();
+  context.strokeStyle = `rgb(240 132 72 / ${pulse})`;
+  context.lineWidth = 2.5;
+  context.shadowColor = "rgb(240 110 50 / 70%)";
+  context.shadowBlur = 10;
+
+  const fissures = [
+    [[0.12, 0.72], [0.19, 0.75], [0.24, 0.73]],
+    [[0.74, 0.78], [0.81, 0.74], [0.88, 0.79]]
+  ];
+  fissures.forEach((pts) => {
+    context.beginPath();
+    context.moveTo(width * pts[0][0], height * pts[0][1]);
+    for (let i = 1; i < pts.length; i += 1) {
+      context.lineTo(width * pts[i][0], height * pts[i][1]);
+    }
+    context.stroke();
+  });
+  context.restore();
+}
+
 function drawSky() {
   const sky = context.createLinearGradient(0, 0, 0, height * 0.72);
-  sky.addColorStop(0, "#375e70");
-  sky.addColorStop(0.52, "#82a49b");
-  sky.addColorStop(1, "#e1b580");
+  if (activeLevelNumber === 2) {
+    sky.addColorStop(0, "#1d2738");
+    sky.addColorStop(0.52, "#4a4358");
+    sky.addColorStop(1, "#c7744b");
+  } else {
+    sky.addColorStop(0, "#375e70");
+    sky.addColorStop(0.52, "#82a49b");
+    sky.addColorStop(1, "#e1b580");
+  }
   context.fillStyle = sky;
   context.fillRect(0, 0, width, height * 0.68);
 
@@ -251,11 +286,19 @@ function setupPowerBus() {
   const stations = [...document.querySelectorAll("[data-station]")];
   const levelTimer = document.querySelector("[data-level-timer]");
   const levelProgress = document.querySelector("[data-level-progress]");
+  const levelBadge = document.querySelector("[data-level-badge]");
+  const levelTitle = document.querySelector("[data-level-title]");
+  const levelInstruction = document.querySelector("[data-level-instruction]");
+  const levelWinText = document.querySelector("[data-level-win-text]");
+  const levelLoseText = document.querySelector("[data-level-lose-text]");
+  const sceneLocation = document.querySelector("[data-scene-location]");
+  const levelSelectButtons = [...document.querySelectorAll("[data-level-select]")];
   const levelModal = document.querySelector("[data-level-modal]");
   const levelModalEyebrow = document.querySelector("[data-level-modal-eyebrow]");
   const levelModalTitle = document.querySelector("[data-level-modal-title]");
   const levelModalMessage = document.querySelector("[data-level-modal-message]");
   const levelRestartButton = document.querySelector("[data-level-restart]");
+  const levelNextButton = document.querySelector("[data-level-next]");
 
   if (
     !powerInput || !powerReadout || !reserveMeter || !reserveReadout || !reserveFill ||
@@ -265,9 +308,35 @@ function setupPowerBus() {
     throw new Error("The resource system requires a voltage reserve, potentiometer, pressure gauge, and two motors.");
   }
 
-  const SAFE_HOLD_TARGET = 15;
-  let voltageReserve = 100;
-  let steamPressure = 2.4;
+  const LEVELS = {
+    1: {
+      badge: "LEVEL 1",
+      title: "Basin Stabilization",
+      location: "Upper Geyser Basin",
+      instruction: "Adjust the potentiometer and motor voltage split to balance Circulation Pump (01) and Vent Regulator (02). Stop both motors to recharge reserve.",
+      winText: "Keep pressure in Safe for 15s",
+      loseText: "Pressure reaches 10 bar or Reserve hits 0%",
+      targetHold: 15,
+      startPressure: 2.4,
+      startReserve: 100,
+      surgeRate: 0
+    },
+    2: {
+      badge: "LEVEL 2",
+      title: "Caldera Deep Surge",
+      location: "Caldera Deep Basin",
+      instruction: "Geothermal fissures are driving pressure upward! Prioritize Vent Regulator (02) to bleed pressure while keeping reserve above 0%.",
+      winText: "Keep pressure in Safe for 20s",
+      loseText: "Pressure reaches 10 bar or Reserve hits 0%",
+      targetHold: 20,
+      startPressure: 4.5,
+      startReserve: 85,
+      surgeRate: 0.32
+    }
+  };
+
+  let voltageReserve = LEVELS[1].startReserve;
+  let steamPressure = LEVELS[1].startPressure;
   let safeHoldTime = 0;
   let levelState = "playing";
   const motors = stations.map((station, index) => {
@@ -298,12 +367,26 @@ function setupPowerBus() {
   }
 
   function updateLevelHud() {
+    const target = LEVELS[activeLevelNumber].targetHold;
     if (levelTimer) {
-      levelTimer.value = `${safeHoldTime.toFixed(1)} / ${SAFE_HOLD_TARGET.toFixed(1)} s`;
+      levelTimer.value = `${safeHoldTime.toFixed(1)} / ${target.toFixed(1)} s`;
     }
     if (levelProgress) {
-      levelProgress.style.width = `${Math.min(100, (safeHoldTime / SAFE_HOLD_TARGET) * 100)}%`;
+      levelProgress.style.width = `${Math.min(100, (safeHoldTime / target) * 100)}%`;
     }
+  }
+
+  function applyLevelMetadata() {
+    const cfg = LEVELS[activeLevelNumber];
+    if (levelBadge) levelBadge.textContent = cfg.badge;
+    if (levelTitle) levelTitle.textContent = cfg.title;
+    if (levelInstruction) levelInstruction.textContent = cfg.instruction;
+    if (levelWinText) levelWinText.textContent = cfg.winText;
+    if (levelLoseText) levelLoseText.textContent = cfg.loseText;
+    if (sceneLocation) sceneLocation.textContent = cfg.location;
+    levelSelectButtons.forEach((btn) => {
+      btn.classList.toggle("is-active", Number(btn.dataset.levelSelect) === activeLevelNumber);
+    });
   }
 
   function endLevel(outcome, message) {
@@ -311,7 +394,7 @@ function setupPowerBus() {
     if (!levelModal) return;
     levelModal.dataset.outcome = outcome;
     if (levelModalEyebrow) {
-      levelModalEyebrow.textContent = outcome === "won" ? "LEVEL 1 COMPLETE" : "LEVEL 1 FAILED";
+      levelModalEyebrow.textContent = outcome === "won" ? `LEVEL ${activeLevelNumber} COMPLETE` : `LEVEL ${activeLevelNumber} FAILED`;
     }
     if (levelModalTitle) {
       levelModalTitle.textContent = outcome === "won" ? "Basin Stabilized" : "System Failure";
@@ -320,22 +403,32 @@ function setupPowerBus() {
       levelModalMessage.textContent = message;
     }
     if (levelRestartButton) {
-      levelRestartButton.textContent = outcome === "won" ? "Play Again" : "Retry Level 1";
+      levelRestartButton.textContent = outcome === "won" ? "Play Again" : `Retry Level ${activeLevelNumber}`;
+    }
+    if (levelNextButton) {
+      levelNextButton.hidden = !(outcome === "won" && activeLevelNumber === 1);
     }
     levelModal.hidden = false;
   }
 
-  function restartLevel() {
-    voltageReserve = 100;
-    steamPressure = 2.4;
+  function startLevel(levelNumber) {
+    activeLevelNumber = levelNumber;
+    const cfg = LEVELS[activeLevelNumber];
+    voltageReserve = cfg.startReserve;
+    steamPressure = cfg.startPressure;
     safeHoldTime = 0;
     levelState = "playing";
     if (levelModal) {
       levelModal.hidden = true;
       delete levelModal.dataset.outcome;
     }
+    applyLevelMetadata();
     updateLevelHud();
     updatePowerBus(0);
+  }
+
+  function restartLevel() {
+    startLevel(activeLevelNumber);
   }
 
   function updatePowerBus(deltaTime = 0) {
@@ -400,15 +493,16 @@ function setupPowerBus() {
     });
 
     if (deltaTime > 0) {
+      const cfg = LEVELS[activeLevelNumber];
       const pumpPressureRate = (activeMotorVoltages[0] - activeMotorVoltages[1]) / 12 * 0.8;
       const naturalPressureRecovery = (2.4 - steamPressure) * 0.03;
       steamPressure = Math.max(
         0,
-        Math.min(10, steamPressure + (pumpPressureRate + naturalPressureRecovery) * deltaTime)
+        Math.min(10, steamPressure + (pumpPressureRate + naturalPressureRecovery + cfg.surgeRate) * deltaTime)
       );
 
       if (steamPressure < 4) {
-        safeHoldTime = Math.min(SAFE_HOLD_TARGET, safeHoldTime + deltaTime);
+        safeHoldTime = Math.min(cfg.targetHold, safeHoldTime + deltaTime);
       } else {
         safeHoldTime = 0;
       }
@@ -418,8 +512,8 @@ function setupPowerBus() {
         endLevel("lost", "Overpressure blowout! Chamber pressure reached 10.0 bar.");
       } else if (voltageReserve <= 0) {
         endLevel("lost", "Power blackout! 12 V DC reserve reached 0%.");
-      } else if (safeHoldTime >= SAFE_HOLD_TARGET) {
-        endLevel("won", "Chamber pressure held in the Safe zone for 15.0 seconds.");
+      } else if (safeHoldTime >= cfg.targetHold) {
+        endLevel("won", `Chamber pressure held in the Safe zone for ${cfg.targetHold.toFixed(1)} seconds.`);
       }
     }
 
@@ -429,6 +523,13 @@ function setupPowerBus() {
   if (levelRestartButton) {
     levelRestartButton.addEventListener("click", restartLevel);
   }
+  if (levelNextButton) {
+    levelNextButton.addEventListener("click", () => startLevel(2));
+  }
+  levelSelectButtons.forEach((btn) => {
+    btn.addEventListener("click", () => startLevel(Number(btn.dataset.levelSelect)));
+  });
+  applyLevelMetadata();
 
   powerInput.addEventListener("input", updatePowerBus);
   balanceInput.addEventListener("input", updatePowerBus);

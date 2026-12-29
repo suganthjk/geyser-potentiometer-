@@ -114,21 +114,25 @@
         <div class="scene__hud" aria-hidden="true">
           <div class="scene__location">
             <span class="scene__eyebrow">Current site</span>
-            <strong>Upper Geyser Basin</strong>
+            <strong data-scene-location>Upper Geyser Basin</strong>
           </div>
         </div>
 
-        <aside class="level-panel" aria-label="Level 1 briefing and objectives">
+        <aside class="level-panel" aria-label="Level briefing and objectives">
           <div class="level-panel__header">
-            <span class="level-panel__badge">LEVEL 1</span>
-            <strong>Basin Stabilization</strong>
+            <span class="level-panel__badge" data-level-badge>LEVEL 1</span>
+            <strong data-level-title>Basin Stabilization</strong>
+            <div class="level-panel__switcher" role="group" aria-label="Select level">
+              <button type="button" class="is-active" data-level-select="1">L1</button>
+              <button type="button" data-level-select="2">L2</button>
+            </div>
           </div>
-          <p class="level-panel__instruction">
+          <p class="level-panel__instruction" data-level-instruction>
             Adjust the potentiometer and motor voltage split to balance Circulation Pump (01) and Vent Regulator (02). Stop both motors to recharge reserve.
           </p>
           <div class="level-panel__objective">
             <div class="level-panel__objective-head">
-              <span>Objective: Hold Safe (0–4 bar)</span>
+              <span data-level-objective-label>Objective: Hold Safe (0–4 bar)</span>
               <output data-level-timer>0.0 / 15.0 s</output>
             </div>
             <div class="level-panel__track" aria-hidden="true">
@@ -136,8 +140,8 @@
             </div>
           </div>
           <ul class="level-panel__conditions">
-            <li><strong>Win:</strong> Keep pressure in Safe for 15s</li>
-            <li><strong>Lose:</strong> Pressure reaches 10 bar or Reserve hits 0%</li>
+            <li><strong>Win:</strong> <span data-level-win-text>Keep pressure in Safe for 15s</span></li>
+            <li><strong>Lose:</strong> <span data-level-lose-text>Pressure reaches 10 bar or Reserve hits 0%</span></li>
           </ul>
         </aside>
 
@@ -146,7 +150,10 @@
             <span class="level-modal__eyebrow" data-level-modal-eyebrow>LEVEL 1</span>
             <h2 id="level-modal-title" data-level-modal-title>Level Complete</h2>
             <p data-level-modal-message>Chamber pressure stabilized.</p>
-            <button class="level-modal__button" type="button" data-level-restart>Play Again</button>
+            <div class="level-modal__actions">
+              <button class="level-modal__button" type="button" data-level-restart>Play Again</button>
+              <button class="level-modal__button level-modal__button--secondary" type="button" data-level-next hidden>Next: Level 2</button>
+            </div>
           </div>
         </div>
 
