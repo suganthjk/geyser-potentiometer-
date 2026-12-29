@@ -24,6 +24,57 @@
         </div>
       </header>
 
+      <section class="power-feed" aria-label="Potentiometer power supply for both motors" style="--station-accent: #f0ad69; --motor-power: 58%">
+        <div class="power-feed__source">
+          <span class="power-feed__icon" aria-hidden="true">ϟ</span>
+          <div>
+            <span class="power-feed__eyebrow">Shared power source</span>
+            <strong>Vent potentiometer</strong>
+          </div>
+        </div>
+        <div class="potentiometer">
+          <div class="potentiometer__heading">
+            <label for="shared-power">Steam vent potentiometer</label>
+            <output id="shared-power-value">58%</output>
+          </div>
+          <div class="potentiometer__slider">
+            <svg class="potentiometer__circuit" viewBox="0 0 240 36" aria-hidden="true">
+              <path class="potentiometer__lead" d="M10 19H34 M206 19H230"></path>
+              <path class="potentiometer__resistance" d="M34 19L42 8 50 30 58 8 66 30 74 8 82 30 90 8 98 30 106 8 114 30 122 8 130 30 138 8 146 30 154 8 162 30 170 8 178 30 186 8 194 30 206 19"></path>
+              <circle class="potentiometer__terminal" cx="10" cy="19" r="4"></circle>
+              <circle class="potentiometer__terminal" cx="230" cy="19" r="4"></circle>
+            </svg>
+            <div class="potentiometer__travel" aria-hidden="true">
+              <span class="potentiometer__wiper">
+                <span class="potentiometer__contact"></span>
+              </span>
+            </div>
+            <input
+              class="potentiometer__input"
+              id="shared-power"
+              type="range"
+              min="0"
+              max="100"
+              value="58"
+              aria-label="Shared potentiometer power output"
+              aria-valuetext="58 percent"
+              data-shared-power
+            >
+          </div>
+          <div class="potentiometer__scale" aria-hidden="true">
+            <span>Low</span>
+            <span>High</span>
+          </div>
+        </div>
+        <div class="power-feed__distribution" aria-label="Parallel power feed to Motor Station 01 and Motor Station 02">
+          <span class="power-feed__eyebrow">Parallel motor feed</span>
+          <div class="power-feed__motors">
+            <span><i aria-hidden="true"></i>Motor 01</span>
+            <span><i aria-hidden="true"></i>Motor 02</span>
+          </div>
+        </div>
+      </section>
+
       <section class="scene" aria-label="Geothermal basin control screen">
         <canvas
           class="game__canvas"
@@ -44,7 +95,7 @@
           </div>
         </div>
 
-        <section class="station station--west" data-station style="--station-accent: #65d8c0; --motor-power: 42%; --motor-output: 42%">
+        <section class="station station--west" data-station style="--station-accent: #65d8c0; --motor-power: 58%; --motor-output: 58%">
           <header class="station__header">
             <div>
               <p class="station__number">MOTOR STATION 01</p>
@@ -54,28 +105,18 @@
           </header>
           <div class="station__readout">
             <div class="station__dial" aria-hidden="true">
-              <div><strong data-rpm-dial>1,260</strong><span>RPM</span></div>
+              <div><strong data-rpm-dial>1,740</strong><span>RPM</span></div>
             </div>
             <div class="station__metric">
               <span>Motor speed</span>
-              <strong><output data-rpm>1,260</output> <small>RPM</small></strong>
+              <strong><output data-rpm>1,740</output> <small>RPM</small></strong>
               <span class="station__target">Target 3,000 RPM</span>
             </div>
           </div>
-          <label class="station__control" for="motor-one-power">
-            <span>Drive power</span>
-            <output id="motor-one-value" for="motor-one-power" data-power-value>42%</output>
-          </label>
-          <input
-            class="station__slider"
-            id="motor-one-power"
-            type="range"
-            min="0"
-            max="100"
-            value="42"
-            aria-label="Circulation pump drive power"
-            data-power
-          >
+          <div class="station__control">
+            <span>Potentiometer feed</span>
+            <output data-station-power>58%</output>
+          </div>
           <button class="station__toggle" type="button" aria-label="Toggle circulation pump motor" aria-pressed="true" data-motor-toggle>
             Stop motor
           </button>
@@ -99,39 +140,9 @@
               <span class="station__target">Target 3,000 RPM</span>
             </div>
           </div>
-          <div class="potentiometer">
-            <div class="potentiometer__heading">
-              <label for="motor-two-power">Vent steam potentiometer</label>
-              <output id="motor-two-value" for="motor-two-power" data-power-value>58%</output>
-            </div>
-            <div class="potentiometer__slider">
-              <svg class="potentiometer__circuit" viewBox="0 0 240 36" aria-hidden="true">
-                <path class="potentiometer__lead" d="M10 19H34 M206 19H230"></path>
-                <path class="potentiometer__resistance" d="M34 19L42 8 50 30 58 8 66 30 74 8 82 30 90 8 98 30 106 8 114 30 122 8 130 30 138 8 146 30 154 8 162 30 170 8 178 30 186 8 194 30 206 19"></path>
-                <circle class="potentiometer__terminal" cx="10" cy="19" r="4"></circle>
-                <circle class="potentiometer__terminal" cx="230" cy="19" r="4"></circle>
-              </svg>
-              <div class="potentiometer__travel" aria-hidden="true">
-                <span class="potentiometer__wiper">
-                  <span class="potentiometer__contact"></span>
-                </span>
-              </div>
-              <input
-                class="potentiometer__input"
-                id="motor-two-power"
-                type="range"
-                min="0"
-                max="100"
-                value="58"
-                aria-label="Vent steam potentiometer position"
-                aria-valuetext="58 percent travel"
-                data-power
-              >
-            </div>
-            <div class="potentiometer__scale" aria-hidden="true">
-              <span>Low</span>
-              <span>High</span>
-            </div>
+          <div class="station__control">
+            <span>Potentiometer feed</span>
+            <output data-station-power>58%</output>
           </div>
           <button class="station__toggle" type="button" aria-label="Toggle vent regulator motor" aria-pressed="true" data-motor-toggle>
             Stop motor

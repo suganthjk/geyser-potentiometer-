@@ -225,48 +225,65 @@ function gameLoop(timestamp) {
   window.requestAnimationFrame(gameLoop);
 }
 
-function setupMotorStations() {
-  document.querySelectorAll("[data-station]").forEach((station) => {
-    const powerInput = station.querySelector("[data-power]");
-    const powerReadout = station.querySelector("[data-power-value]");
+function setupPowerBus() {
+  const powerInput = document.querySelector("[data-shared-power]");
+  const powerReadout = document.querySelector("#shared-power-value");
+  const powerFeed = document.querySelector(".power-feed");
+  const stations = [...document.querySelectorAll("[data-station]")];
+
+  if (!powerInput || !powerReadout || !powerFeed || stations.length !== 2) {
+    throw new Error("The shared potentiometer power bus requires one input and two motor stations.");
+  }
+
+  const motors = stations.map((station) => {
+    const powerOutput = station.querySelector("[data-station-power]");
     const rpmReadout = station.querySelector("[data-rpm]");
     const dialReadout = station.querySelector("[data-rpm-dial]");
     const stateReadout = station.querySelector("[data-running-state]");
     const toggleButton = station.querySelector("[data-motor-toggle]");
 
-    if (!powerInput || !powerReadout || !rpmReadout || !dialReadout || !stateReadout || !toggleButton) {
+    if (!powerOutput || !rpmReadout || !dialReadout || !stateReadout || !toggleButton) {
       throw new Error("A motor station is missing one or more required controls.");
     }
 
-    function updateStation() {
-      const power = Number(powerInput.value);
+    return { station, powerOutput, rpmReadout, dialReadout, stateReadout, toggleButton };
+  });
+
+  function updatePowerBus() {
+    const power = Number(powerInput.value);
+    powerReadout.value = `${power}%`;
+    powerInput.setAttribute("aria-valuetext", `${power} percent`);
+    powerFeed.style.setProperty("--motor-power", `${power}%`);
+
+    motors.forEach(({ station, powerOutput, rpmReadout, dialReadout, stateReadout, toggleButton }) => {
       const isRunning = toggleButton.getAttribute("aria-pressed") === "true";
       const rpm = isRunning ? Math.round(power * 30) : 0;
       const formattedRpm = rpm.toLocaleString();
 
-      powerReadout.value = `${power}%`;
+      powerOutput.value = `${power}%`;
       rpmReadout.value = formattedRpm;
       dialReadout.textContent = formattedRpm;
-      powerInput.setAttribute("aria-valuetext", `${power} percent`);
       stateReadout.textContent = isRunning ? "ONLINE" : "STOPPED";
       stateReadout.classList.toggle("is-stopped", !isRunning);
       toggleButton.textContent = isRunning ? "Stop motor" : "Start motor";
       toggleButton.setAttribute("aria-pressed", String(isRunning));
       station.style.setProperty("--motor-power", `${power}%`);
       station.style.setProperty("--motor-output", `${isRunning ? power : 0}%`);
-    }
+    });
+  }
 
-    powerInput.addEventListener("input", updateStation);
+  powerInput.addEventListener("input", updatePowerBus);
+  motors.forEach(({ toggleButton }) => {
     toggleButton.addEventListener("click", () => {
       const isRunning = toggleButton.getAttribute("aria-pressed") === "true";
       toggleButton.setAttribute("aria-pressed", String(!isRunning));
-      updateStation();
+      updatePowerBus();
     });
-    updateStation();
   });
+  updatePowerBus();
 }
 
-setupMotorStations();
+setupPowerBus();
 const resizeObserver = new ResizeObserver(resizeCanvas);
 resizeObserver.observe(canvas);
 window.requestAnimationFrame(gameLoop);
