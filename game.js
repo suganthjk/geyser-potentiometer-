@@ -247,11 +247,13 @@ function setupMotorStations() {
       powerReadout.value = `${power}%`;
       rpmReadout.value = formattedRpm;
       dialReadout.textContent = formattedRpm;
+      powerInput.setAttribute("aria-valuetext", `${power} percent`);
       stateReadout.textContent = isRunning ? "ONLINE" : "STOPPED";
       stateReadout.classList.toggle("is-stopped", !isRunning);
       toggleButton.textContent = isRunning ? "Stop motor" : "Start motor";
       toggleButton.setAttribute("aria-pressed", String(isRunning));
-      station.style.setProperty("--motor-power", `${isRunning ? power : 0}%`);
+      station.style.setProperty("--motor-power", `${power}%`);
+      station.style.setProperty("--motor-output", `${isRunning ? power : 0}%`);
     }
 
     powerInput.addEventListener("input", updateStation);
