@@ -519,17 +519,32 @@ function setupPowerBus() {
     levelState = outcome;
     if (!levelModal) return;
     levelModal.dataset.outcome = outcome;
+    const isFinalVictory = outcome === "won" && activeLevelNumber === 2;
     if (levelModalEyebrow) {
-      levelModalEyebrow.textContent = outcome === "won" ? `LEVEL ${activeLevelNumber} COMPLETE` : `LEVEL ${activeLevelNumber} FAILED`;
+      levelModalEyebrow.textContent = isFinalVictory
+        ? "ALL LEVELS COMPLETE"
+        : outcome === "won"
+          ? `LEVEL ${activeLevelNumber} COMPLETE`
+          : `LEVEL ${activeLevelNumber} FAILED`;
     }
     if (levelModalTitle) {
-      levelModalTitle.textContent = outcome === "won" ? "Basin Stabilized" : "System Failure";
+      levelModalTitle.textContent = isFinalVictory
+        ? "Final Victory!"
+        : outcome === "won"
+          ? "Basin Stabilized"
+          : "System Failure";
     }
     if (levelModalMessage) {
-      levelModalMessage.textContent = message;
+      levelModalMessage.textContent = isFinalVictory
+        ? `You stabilized both geothermal basins! Final Score: ${Math.floor(score)}`
+        : message;
     }
     if (levelRestartButton) {
-      levelRestartButton.textContent = outcome === "won" ? "Play Again" : `Retry Level ${activeLevelNumber}`;
+      levelRestartButton.textContent = isFinalVictory
+        ? "Restart Campaign (Level 1)"
+        : outcome === "won"
+          ? "Play Again"
+          : `Retry Level ${activeLevelNumber}`;
     }
     if (levelNextButton) {
       levelNextButton.hidden = !(outcome === "won" && activeLevelNumber === 1);
@@ -548,7 +563,16 @@ function setupPowerBus() {
     score = 0;
     isErupting = false;
     blockedStationIndex = -1;
+    maintenanceProbe.xRatio = 0.35;
+    maintenanceProbe.hitTimer = 0;
     levelState = "playing";
+    potentiometers.forEach(({ input }) => {
+      input.value = "29";
+    });
+    motors.forEach(({ toggleButton, twinSplitInput }) => {
+      toggleButton.setAttribute("aria-pressed", "true");
+      if (twinSplitInput) twinSplitInput.value = "50";
+    });
     if (scoreReadout) scoreReadout.textContent = "0";
     if (warningBanner) warningBanner.hidden = true;
     if (levelModal) {
@@ -561,7 +585,11 @@ function setupPowerBus() {
   }
 
   function restartLevel() {
-    startLevel(activeLevelNumber);
+    if (levelState === "won" && activeLevelNumber === 2) {
+      startLevel(1);
+    } else {
+      startLevel(activeLevelNumber);
+    }
   }
 
   function updatePowerBus(deltaTime = 0) {
