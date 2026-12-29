@@ -1519,3 +1519,20 @@ kbd {
   color: #9fb7b2;
   font-size: 0.72rem;
 }
+
+.level-panel__eruption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 6%);
+  color: #c5d6d2;
+  font-size: 0.76rem;
+}
+
+.level-panel__eruption.is-erupting {
+  background: rgb(240 123 105 / 22%);
+  color: #ffb4a6;
+}

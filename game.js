@@ -12,6 +12,7 @@ let elapsedTime = 0;
 let powerSystemUpdate = null;
 let resourceUpdateTime = 0;
 let activeLevelNumber = 1;
+let isErupting = false;
 
 function resizeCanvas() {
   const bounds = canvas.getBoundingClientRect();
@@ -159,9 +160,9 @@ function drawSteam(x, baseY, size, phase) {
 function drawGeyser() {
   const ventX = width * 0.51;
   const ventY = height * 0.75;
-  const pulse = (Math.sin(elapsedTime * 1.3) + 1) / 2;
-  const plumeHeight = height * (0.18 + pulse * 0.075);
-  const plumeWidth = width * 0.065;
+  const pulse = (Math.sin(elapsedTime * (isErupting ? 3.2 : 1.3)) + 1) / 2;
+  const plumeHeight = height * ((isErupting ? 0.3 : 0.18) + pulse * (isErupting ? 0.12 : 0.075));
+  const plumeWidth = width * (isErupting ? 0.095 : 0.065);
   const plumeTop = ventY - plumeHeight;
   const shimmer = Math.sin(elapsedTime * 2) * width * 0.008;
   const spray = context.createLinearGradient(ventX, plumeTop, ventX, ventY);
@@ -300,6 +301,8 @@ function setupPowerBus() {
   const levelModalMessage = document.querySelector("[data-level-modal-message]");
   const levelRestartButton = document.querySelector("[data-level-restart]");
   const levelNextButton = document.querySelector("[data-level-next]");
+  const eruptionStatus = document.querySelector("[data-eruption-status]");
+  const eruptionReadout = document.querySelector("[data-eruption-readout]");
 
   if (
     potentiometers.length !== 2 || potentiometers.some((p) => !p.input || !p.readout) ||
@@ -320,7 +323,10 @@ function setupPowerBus() {
       targetHold: 15,
       startPressure: 2.4,
       startReserve: 100,
-      surgeRate: 0
+      surgeRate: 0,
+      eruptionPeriod: 14,
+      eruptionDuration: 3.5,
+      eruptionBoost: 0.45
     },
     2: {
       badge: "LEVEL 2",
@@ -332,13 +338,17 @@ function setupPowerBus() {
       targetHold: 20,
       startPressure: 4.5,
       startReserve: 85,
-      surgeRate: 0.32
+      surgeRate: 0.32,
+      eruptionPeriod: 10,
+      eruptionDuration: 4.0,
+      eruptionBoost: 0.75
     }
   };
 
   let voltageReserve = LEVELS[1].startReserve;
   let steamPressure = LEVELS[1].startPressure;
   let safeHoldTime = 0;
+  let eruptionCycleTime = 0;
   let levelState = "playing";
   const motors = stations.map((station, index) => {
     const voltageOutput = station.querySelector("[data-station-voltage]");
@@ -438,6 +448,8 @@ function setupPowerBus() {
     voltageReserve = cfg.startReserve;
     steamPressure = cfg.startPressure;
     safeHoldTime = 0;
+    eruptionCycleTime = 0;
+    isErupting = false;
     levelState = "playing";
     if (levelModal) {
       levelModal.hidden = true;
@@ -522,11 +534,27 @@ function setupPowerBus() {
 
     if (deltaTime > 0) {
       const cfg = LEVELS[activeLevelNumber];
+      eruptionCycleTime = (eruptionCycleTime + deltaTime) % cfg.eruptionPeriod;
+      const calmDuration = cfg.eruptionPeriod - cfg.eruptionDuration;
+      isErupting = eruptionCycleTime >= calmDuration;
+      const eruptionRate = isErupting ? cfg.eruptionBoost : 0;
+
+      if (eruptionStatus && eruptionReadout) {
+        eruptionStatus.classList.toggle("is-erupting", isErupting);
+        if (isErupting) {
+          const remaining = (cfg.eruptionPeriod - eruptionCycleTime).toFixed(1);
+          eruptionReadout.textContent = `ERUPTING! (${remaining}s)`;
+        } else {
+          const untilNext = (calmDuration - eruptionCycleTime).toFixed(1);
+          eruptionReadout.textContent = `Calm (${untilNext}s)`;
+        }
+      }
+
       const pumpPressureRate = (activeMotorVoltages[0] - activeMotorVoltages[1]) / 12 * 0.8;
       const naturalPressureRecovery = (2.4 - steamPressure) * 0.03;
       steamPressure = Math.max(
         0,
-        Math.min(10, steamPressure + (pumpPressureRate + naturalPressureRecovery + cfg.surgeRate) * deltaTime)
+        Math.min(10, steamPressure + (pumpPressureRate + naturalPressureRecovery + cfg.surgeRate + eruptionRate) * deltaTime)
       );
 
       if (steamPressure < 4) {
