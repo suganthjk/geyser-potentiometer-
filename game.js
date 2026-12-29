@@ -225,6 +225,46 @@ function gameLoop(timestamp) {
   window.requestAnimationFrame(gameLoop);
 }
 
+function setupMotorStations() {
+  document.querySelectorAll("[data-station]").forEach((station) => {
+    const powerInput = station.querySelector("[data-power]");
+    const powerReadout = station.querySelector("[data-power-value]");
+    const rpmReadout = station.querySelector("[data-rpm]");
+    const dialReadout = station.querySelector("[data-rpm-dial]");
+    const stateReadout = station.querySelector("[data-running-state]");
+    const toggleButton = station.querySelector("[data-motor-toggle]");
+
+    if (!powerInput || !powerReadout || !rpmReadout || !dialReadout || !stateReadout || !toggleButton) {
+      throw new Error("A motor station is missing one or more required controls.");
+    }
+
+    function updateStation() {
+      const power = Number(powerInput.value);
+      const isRunning = toggleButton.getAttribute("aria-pressed") === "true";
+      const rpm = isRunning ? Math.round(power * 30) : 0;
+      const formattedRpm = rpm.toLocaleString();
+
+      powerReadout.value = `${power}%`;
+      rpmReadout.value = formattedRpm;
+      dialReadout.textContent = formattedRpm;
+      stateReadout.textContent = isRunning ? "ONLINE" : "STOPPED";
+      stateReadout.classList.toggle("is-stopped", !isRunning);
+      toggleButton.textContent = isRunning ? "Stop motor" : "Start motor";
+      toggleButton.setAttribute("aria-pressed", String(isRunning));
+      station.style.setProperty("--motor-power", `${isRunning ? power : 0}%`);
+    }
+
+    powerInput.addEventListener("input", updateStation);
+    toggleButton.addEventListener("click", () => {
+      const isRunning = toggleButton.getAttribute("aria-pressed") === "true";
+      toggleButton.setAttribute("aria-pressed", String(!isRunning));
+      updateStation();
+    });
+    updateStation();
+  });
+}
+
+setupMotorStations();
 const resizeObserver = new ResizeObserver(resizeCanvas);
 resizeObserver.observe(canvas);
 window.requestAnimationFrame(gameLoop);

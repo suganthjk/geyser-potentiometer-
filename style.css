@@ -14,65 +14,706 @@
 body {
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
-  display: grid;
-  place-items: center;
-  padding: 24px;
   background:
     radial-gradient(ellipse at 50% 0%, #1b3239 0%, transparent 58%),
     #101820;
 }
 
+button,
+input {
+  font: inherit;
+}
+
 .game {
-  width: min(100%, 960px);
+  display: grid;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 18px clamp(16px, 3vw, 44px) 14px;
 }
 
-.game__header {
-  margin-bottom: 16px;
+.topbar,
+.brand,
+.topbar__status,
+.live-indicator {
+  display: flex;
+  align-items: center;
 }
 
-.game__eyebrow {
-  margin: 0 0 6px;
-  color: #82c8ae;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+.topbar {
+  justify-content: space-between;
+  min-height: 48px;
+}
+
+.brand {
+  gap: 12px;
+}
+
+.brand__mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid rgb(130 200 174 / 42%);
+  border-radius: 13px;
+  background: linear-gradient(145deg, #27473f, #172c30);
+  color: #91ddbf;
+  font-size: 1.3rem;
+  font-weight: 800;
+  box-shadow: inset 0 0 18px rgb(130 200 174 / 8%);
+}
+
+.brand__eyebrow,
+.station__number,
+.scene__eyebrow,
+.pressure-readout > span,
+.mission-bar__label {
+  color: #88aaa4;
+  font-size: 0.63rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
+}
+
+.brand__eyebrow {
+  margin: 0 0 2px;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
-  letter-spacing: -0.04em;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  letter-spacing: -0.035em;
+}
+
+.topbar__status {
+  gap: 18px;
+}
+
+.live-indicator {
+  gap: 8px;
+  padding: 8px 11px;
+  border: 1px solid rgb(130 200 174 / 20%);
+  border-radius: 999px;
+  background: rgb(29 58 51 / 58%);
+  color: #b7d9ca;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.live-indicator > span,
+.scene__caption-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #83e2ae;
+  box-shadow: 0 0 12px rgb(131 226 174 / 72%);
+}
+
+.topbar__location {
+  color: #78918f;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.topbar__location span {
+  padding: 0 5px;
+  color: #526e6b;
+}
+
+.scene {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgb(119 166 157 / 24%);
+  border-radius: 20px;
+  isolation: isolate;
+  background: #14252c;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 27%);
+}
+
+.scene::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(180deg, rgb(12 28 33 / 28%), transparent 26%),
+    linear-gradient(0deg, rgb(9 22 25 / 38%), transparent 39%);
+  content: "";
+  pointer-events: none;
 }
 
 .game__canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 1px solid #36515a;
-  border-radius: 12px;
-  background: #14252c;
-  box-shadow: 0 24px 70px rgb(0 0 0 / 28%);
+  height: 100%;
 }
 
-.game__footer {
+.scene__hud {
+  position: absolute;
+  z-index: 2;
+  top: clamp(16px, 3vw, 34px);
+  right: clamp(16px, 3vw, 34px);
+  left: clamp(16px, 3vw, 34px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.scene__location,
+.pressure-readout {
+  display: grid;
+  gap: 4px;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 32%);
+}
+
+.scene__location strong {
+  font-size: clamp(1rem, 2.4vw, 1.5rem);
+  letter-spacing: -0.035em;
+}
+
+.scene__eyebrow,
+.pressure-readout > span {
+  color: #d0e4d7;
+}
+
+.pressure-readout {
+  text-align: right;
+}
+
+.pressure-readout strong {
+  color: #f3d9a8;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pressure-readout small {
+  font-size: 0.65rem;
+  font-weight: 650;
+}
+
+.station {
+  position: absolute;
+  z-index: 3;
+  bottom: clamp(14px, 2.3vw, 28px);
+  display: grid;
+  width: min(292px, calc(50% - 34px));
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgb(175 208 192 / 22%);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgb(19 36 39 / 92%), rgb(15 29 32 / 88%));
+  box-shadow: 0 18px 38px rgb(6 16 19 / 36%), inset 0 1px rgb(255 255 255 / 5%);
+  backdrop-filter: blur(14px);
+}
+
+.station--west {
+  left: clamp(14px, 2.3vw, 28px);
+}
+
+.station--east {
+  right: clamp(14px, 2.3vw, 28px);
+}
+
+.station__header {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 12px;
-  color: #9eb4b6;
-  font-size: 0.875rem;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.game__footer p {
+.station__number {
+  margin: 0 0 4px;
+  color: var(--station-accent);
+  font-size: 0.58rem;
+}
+
+.station h2 {
   margin: 0;
+  font-size: 0.94rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
 }
 
-.status-dot {
-  width: 8px;
-  height: 8px;
+.station__status {
+  flex: none;
+  padding: 5px 7px;
+  border: 1px solid rgb(131 226 174 / 28%);
+  border-radius: 999px;
+  background: rgb(51 112 86 / 20%);
+  color: #9de0b5;
+  font-size: 0.55rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.station__status.is-stopped {
+  border-color: rgb(237 170 131 / 34%);
+  background: rgb(112 63 48 / 25%);
+  color: #edb291;
+}
+
+.station__readout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.station__dial {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  flex: none;
+  place-items: center;
   border-radius: 50%;
-  background: #82c8ae;
-  box-shadow: 0 0 12px rgb(130 200 174 / 65%);
+  background: conic-gradient(
+    from 225deg,
+    var(--station-accent) 0 var(--motor-power),
+    rgb(255 255 255 / 9%) var(--motor-power) 75%,
+    transparent 75% 100%
+  );
+}
+
+.station__dial > div {
+  display: grid;
+  width: 50px;
+  height: 50px;
+  align-content: center;
+  justify-items: center;
+  border-radius: 50%;
+  background: #162a2d;
+}
+
+.station__dial strong {
+  font-size: 0.69rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.station__dial span {
+  color: #829c99;
+  font-size: 0.48rem;
+  letter-spacing: 0.1em;
+}
+
+.station__metric {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.station__metric > span:first-child,
+.station__target {
+  color: #8da7a3;
+  font-size: 0.63rem;
+}
+
+.station__metric > strong {
+  color: #f2f6ec;
+  font-size: 1.12rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.station__metric small {
+  color: #9ab2ab;
+  font-size: 0.58rem;
+  font-weight: 650;
+}
+
+.station__control {
+  display: flex;
+  justify-content: space-between;
+  color: #c4d2cb;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.station__control output {
+  color: var(--station-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.station__slider {
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  appearance: none;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.station__slider::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--station-accent) 0 var(--motor-power),
+    rgb(255 255 255 / 16%) var(--motor-power) 100%
+  );
+}
+
+.station__slider::-moz-range-track {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--station-accent) 0 var(--motor-power),
+    rgb(255 255 255 / 16%) var(--motor-power) 100%
+  );
+}
+
+.station__slider::-webkit-slider-thumb {
+  width: 15px;
+  height: 15px;
+  appearance: none;
+  border: 3px solid #142326;
+  border-radius: 50%;
+  background: var(--station-accent);
+  box-shadow: 0 0 0 1px var(--station-accent);
+}
+
+.station__slider::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 3px solid #142326;
+  border-radius: 50%;
+  background: var(--station-accent);
+  box-shadow: 0 0 0 1px var(--station-accent);
+}
+
+.station__slider:focus-visible,
+.station__toggle:focus-visible {
+  outline: 2px solid #edf4f2;
+  outline-offset: 4px;
+}
+
+.station__toggle {
+  min-height: 34px;
+  border: 1px solid color-mix(in srgb, var(--station-accent) 35%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--station-accent) 10%, transparent);
+  color: var(--station-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.station__toggle:hover {
+  background: color-mix(in srgb, var(--station-accent) 17%, transparent);
+}
+
+.station__toggle:active {
+  transform: scale(0.985);
+}
+
+.station__toggle[aria-pressed="false"] {
+  border-color: rgb(237 170 131 / 35%);
+  background: rgb(112 63 48 / 22%);
+  color: #edb291;
+}
+
+.scene__caption {
+  position: absolute;
+  z-index: 2;
+  bottom: 17px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d2e0d5;
+  font-size: 0.66rem;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 50%);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.scene__caption-dot {
+  width: 6px;
+  height: 6px;
+}
+
+.mission-bar {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #a9bfba;
+  font-size: 0.72rem;
+}
+
+.mission-bar__label {
+  color: #82c8ae;
+  white-space: nowrap;
+}
+
+.mission-bar p {
+  margin: 0;
+  text-align: center;
+}
+
+.mission-bar__hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #829b98;
+  white-space: nowrap;
+}
+
+kbd {
+  min-width: 18px;
+  padding: 1px 4px;
+  border: 1px solid #3d5554;
+  border-radius: 4px;
+  color: #bfd0c6;
+  font-family: inherit;
+  font-size: 0.65rem;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .game {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand__mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+
+  .topbar__status {
+    gap: 8px;
+  }
+
+  .topbar__location {
+    display: none;
+  }
+
+  .scene {
+    border-radius: 15px;
+  }
+
+  .station {
+    bottom: 10px;
+    width: calc(50% - 16px);
+    gap: 9px;
+    padding: 11px;
+    border-radius: 13px;
+  }
+
+  .station--west {
+    left: 10px;
+  }
+
+  .station--east {
+    right: 10px;
+  }
+
+  .station__header {
+    align-items: flex-start;
+  }
+
+  .station h2 {
+    font-size: 0.77rem;
+  }
+
+  .station__number {
+    font-size: 0.48rem;
+  }
+
+  .station__status {
+    padding: 4px 5px;
+    font-size: 0.48rem;
+  }
+
+  .station__readout {
+    gap: 8px;
+  }
+
+  .station__dial {
+    width: 48px;
+    height: 48px;
+  }
+
+  .station__dial > div {
+    width: 39px;
+    height: 39px;
+  }
+
+  .station__dial strong {
+    font-size: 0.58rem;
+  }
+
+  .station__metric > strong {
+    font-size: 0.96rem;
+  }
+
+  .station__metric > span:first-child,
+  .station__target {
+    font-size: 0.54rem;
+  }
+
+  .station__control {
+    font-size: 0.63rem;
+  }
+
+  .station__toggle {
+    min-height: 30px;
+  }
+
+  .scene__caption {
+    display: none;
+  }
+
+  .mission-bar {
+    gap: 8px;
+    font-size: 0.63rem;
+  }
+
+  .mission-bar__hint {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .live-indicator {
+    padding: 7px 8px;
+    font-size: 0.66rem;
+  }
+
+  .station {
+    width: calc(50% - 13px);
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .station--west {
+    left: 8px;
+  }
+
+  .station--east {
+    right: 8px;
+  }
+
+  .station__status {
+    letter-spacing: 0;
+  }
+
+  .station__dial {
+    width: 42px;
+    height: 42px;
+  }
+
+  .station__dial > div {
+    width: 34px;
+    height: 34px;
+  }
+
+  .station__dial strong {
+    font-size: 0.52rem;
+  }
+
+  .station__metric > strong {
+    font-size: 0.84rem;
+  }
+
+  .mission-bar__label {
+    font-size: 0.54rem;
+  }
+
+  .mission-bar p {
+    text-align: right;
+  }
+}
+
+@media (max-height: 680px) and (min-width: 701px) {
+  .game {
+    gap: 9px;
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+
+  .station {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .station__dial {
+    width: 52px;
+    height: 52px;
+  }
+
+  .station__dial > div {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (max-height: 500px) {
+  .game {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .topbar {
+    min-height: 34px;
+  }
+
+  .brand__mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .scene__hud {
+    top: 10px;
+    right: 12px;
+    left: 12px;
+  }
+
+  .station {
+    bottom: 8px;
+    gap: 5px;
+    padding: 8px;
+  }
+
+  .station__readout {
+    gap: 6px;
+  }
+
+  .station__dial {
+    width: 38px;
+    height: 38px;
+  }
+
+  .station__dial > div {
+    width: 30px;
+    height: 30px;
+  }
+
+  .station__target {
+    display: none;
+  }
+
+  .station__slider {
+    height: 14px;
+  }
+
+  .station__toggle {
+    min-height: 25px;
+  }
 }

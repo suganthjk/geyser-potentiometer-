@@ -10,20 +10,124 @@
   </head>
   <body>
     <main class="game">
-      <header class="game__header">
-        <p class="game__eyebrow">Game prototype</p>
-        <h1>Geyser Potentiometer</h1>
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">G</span>
+          <div>
+            <p class="brand__eyebrow">Geothermal operations</p>
+            <h1>Geyser Potentiometer</h1>
+          </div>
+        </div>
+        <div class="topbar__status">
+          <span class="live-indicator"><span aria-hidden="true"></span> Basin live</span>
+          <span class="topbar__location">FIELD 04 <span aria-hidden="true">/</span> CALDERA</span>
+        </div>
       </header>
-      <canvas
-        class="game__canvas"
-        id="game-canvas"
-        aria-label="Geothermal basin with steaming vents, a hot spring, and an erupting geyser."
-      >
-        Your browser does not support HTML canvas.
-      </canvas>
-      <footer class="game__footer">
-        <span class="status-dot" aria-hidden="true"></span>
-        <p>Geothermal basin</p>
+
+      <section class="scene" aria-label="Geothermal basin control screen">
+        <canvas
+          class="game__canvas"
+          id="game-canvas"
+          aria-label="Geothermal basin with steaming vents, a hot spring, and an erupting geyser."
+        >
+          Your browser does not support HTML canvas.
+        </canvas>
+
+        <div class="scene__hud" aria-hidden="true">
+          <div class="scene__location">
+            <span class="scene__eyebrow">Current site</span>
+            <strong>Upper Geyser Basin</strong>
+          </div>
+          <div class="pressure-readout">
+            <span>CHAMBER PRESSURE</span>
+            <strong>2.4 <small>bar</small></strong>
+          </div>
+        </div>
+
+        <section class="station station--west" data-station style="--station-accent: #65d8c0; --motor-power: 42%">
+          <header class="station__header">
+            <div>
+              <p class="station__number">MOTOR STATION 01</p>
+              <h2>Circulation pump</h2>
+            </div>
+            <span class="station__status" data-running-state>ONLINE</span>
+          </header>
+          <div class="station__readout">
+            <div class="station__dial" aria-hidden="true">
+              <div><strong data-rpm-dial>1,260</strong><span>RPM</span></div>
+            </div>
+            <div class="station__metric">
+              <span>Motor speed</span>
+              <strong><output data-rpm>1,260</output> <small>RPM</small></strong>
+              <span class="station__target">Target 3,000 RPM</span>
+            </div>
+          </div>
+          <label class="station__control" for="motor-one-power">
+            <span>Drive power</span>
+            <output id="motor-one-value" for="motor-one-power" data-power-value>42%</output>
+          </label>
+          <input
+            class="station__slider"
+            id="motor-one-power"
+            type="range"
+            min="0"
+            max="100"
+            value="42"
+            aria-label="Circulation pump drive power"
+            data-power
+          >
+          <button class="station__toggle" type="button" aria-label="Toggle circulation pump motor" aria-pressed="true" data-motor-toggle>
+            Stop motor
+          </button>
+        </section>
+
+        <section class="station station--east" data-station style="--station-accent: #f0ad69; --motor-power: 58%">
+          <header class="station__header">
+            <div>
+              <p class="station__number">MOTOR STATION 02</p>
+              <h2>Vent regulator</h2>
+            </div>
+            <span class="station__status" data-running-state>ONLINE</span>
+          </header>
+          <div class="station__readout">
+            <div class="station__dial" aria-hidden="true">
+              <div><strong data-rpm-dial>1,740</strong><span>RPM</span></div>
+            </div>
+            <div class="station__metric">
+              <span>Motor speed</span>
+              <strong><output data-rpm>1,740</output> <small>RPM</small></strong>
+              <span class="station__target">Target 3,000 RPM</span>
+            </div>
+          </div>
+          <label class="station__control" for="motor-two-power">
+            <span>Drive power</span>
+            <output id="motor-two-value" for="motor-two-power" data-power-value>58%</output>
+          </label>
+          <input
+            class="station__slider"
+            id="motor-two-power"
+            type="range"
+            min="0"
+            max="100"
+            value="58"
+            aria-label="Vent regulator drive power"
+            data-power
+          >
+          <button class="station__toggle" type="button" aria-label="Toggle vent regulator motor" aria-pressed="true" data-motor-toggle>
+            Stop motor
+          </button>
+        </section>
+
+        <div class="scene__caption" aria-hidden="true">
+          <span class="scene__caption-dot"></span>
+          Geothermal basin
+        </div>
+      </section>
+
+      <footer class="mission-bar">
+        <span class="mission-bar__label">SHIFT OBJECTIVE</span>
+        <p>Balance both motor stations to stabilize the geyser pressure.</p>
+        <span class="mission-bar__hint">Adjust output <kbd>↑</kbd> <kbd>↓</kbd></span>
       </footer>
     </main>
   </body>
