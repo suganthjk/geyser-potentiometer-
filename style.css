@@ -1323,3 +1323,137 @@ kbd {
     display: none;
   }
 }
+
+.level-panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  width: min(300px, calc(100% - 32px));
+  padding: 12px 14px;
+  border: 1px solid rgb(101 216 192 / 28%);
+  border-radius: 12px;
+  background: rgb(16 24 32 / 84%);
+  backdrop-filter: blur(8px);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.level-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.level-panel__badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgb(101 216 192 / 18%);
+  color: #65d8c0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.level-panel__instruction {
+  margin: 0 0 10px;
+  color: #c5d6d2;
+}
+
+.level-panel__objective {
+  margin-bottom: 10px;
+}
+
+.level-panel__objective-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.level-panel__track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+}
+
+.level-panel__fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: #65d8c0;
+  transition: width 0.1s linear;
+}
+
+.level-panel__conditions {
+  margin: 0;
+  padding-left: 16px;
+  color: #b2c5c1;
+}
+
+.level-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(10 16 22 / 76%);
+  backdrop-filter: blur(6px);
+}
+
+.level-modal[hidden] {
+  display: none;
+}
+
+.level-modal__card {
+  width: min(380px, 100%);
+  padding: 22px 24px;
+  border: 1px solid rgb(101 216 192 / 35%);
+  border-radius: 14px;
+  background: #142029;
+  text-align: center;
+}
+
+.level-modal[data-outcome="lost"] .level-modal__card {
+  border-color: rgb(240 105 105 / 45%);
+}
+
+.level-modal__eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+  color: #65d8c0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.level-modal[data-outcome="lost"] .level-modal__eyebrow {
+  color: #f07b69;
+}
+
+.level-modal__card h2 {
+  margin: 0 0 8px;
+}
+
+.level-modal__card p {
+  margin: 0 0 18px;
+  color: #c5d6d2;
+}
+
+.level-modal__button {
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #65d8c0;
+  color: #101820;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.level-modal[data-outcome="lost"] .level-modal__button {
+  background: #f0ad69;
+}

@@ -118,6 +118,38 @@
           </div>
         </div>
 
+        <aside class="level-panel" aria-label="Level 1 briefing and objectives">
+          <div class="level-panel__header">
+            <span class="level-panel__badge">LEVEL 1</span>
+            <strong>Basin Stabilization</strong>
+          </div>
+          <p class="level-panel__instruction">
+            Adjust the potentiometer and motor voltage split to balance Circulation Pump (01) and Vent Regulator (02). Stop both motors to recharge reserve.
+          </p>
+          <div class="level-panel__objective">
+            <div class="level-panel__objective-head">
+              <span>Objective: Hold Safe (0–4 bar)</span>
+              <output data-level-timer>0.0 / 15.0 s</output>
+            </div>
+            <div class="level-panel__track" aria-hidden="true">
+              <span class="level-panel__fill" data-level-progress></span>
+            </div>
+          </div>
+          <ul class="level-panel__conditions">
+            <li><strong>Win:</strong> Keep pressure in Safe for 15s</li>
+            <li><strong>Lose:</strong> Pressure reaches 10 bar or Reserve hits 0%</li>
+          </ul>
+        </aside>
+
+        <div class="level-modal" data-level-modal hidden role="dialog" aria-modal="true" aria-labelledby="level-modal-title">
+          <div class="level-modal__card">
+            <span class="level-modal__eyebrow" data-level-modal-eyebrow>LEVEL 1</span>
+            <h2 id="level-modal-title" data-level-modal-title>Level Complete</h2>
+            <p data-level-modal-message>Chamber pressure stabilized.</p>
+            <button class="level-modal__button" type="button" data-level-restart>Play Again</button>
+          </div>
+        </div>
+
         <section
           class="pressure-gauge"
           data-pressure-gauge
@@ -218,8 +250,8 @@
       </section>
 
       <footer class="mission-bar">
-        <span class="mission-bar__label">SHIFT OBJECTIVE</span>
-        <p>Balance voltage to manage pressure; stop both motors to recharge reserve.</p>
+        <span class="mission-bar__label">LEVEL 1 OBJECTIVE</span>
+        <p>Hold chamber pressure in Safe (0–4 bar) for 15s; avoid 10 bar blowout or 0% reserve.</p>
         <span class="mission-bar__hint">Adjust output <kbd>↑</kbd> <kbd>↓</kbd></span>
       </footer>
     </main>

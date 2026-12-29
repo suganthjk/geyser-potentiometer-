@@ -249,6 +249,13 @@ function setupPowerBus() {
   const pressureState = pressureGauge && pressureGauge.querySelector("[data-pressure-state]");
   const pressureNeedle = pressureGauge && pressureGauge.querySelector("[data-pressure-needle]");
   const stations = [...document.querySelectorAll("[data-station]")];
+  const levelTimer = document.querySelector("[data-level-timer]");
+  const levelProgress = document.querySelector("[data-level-progress]");
+  const levelModal = document.querySelector("[data-level-modal]");
+  const levelModalEyebrow = document.querySelector("[data-level-modal-eyebrow]");
+  const levelModalTitle = document.querySelector("[data-level-modal-title]");
+  const levelModalMessage = document.querySelector("[data-level-modal-message]");
+  const levelRestartButton = document.querySelector("[data-level-restart]");
 
   if (
     !powerInput || !powerReadout || !reserveMeter || !reserveReadout || !reserveFill ||
@@ -258,8 +265,11 @@ function setupPowerBus() {
     throw new Error("The resource system requires a voltage reserve, potentiometer, pressure gauge, and two motors.");
   }
 
+  const SAFE_HOLD_TARGET = 15;
   let voltageReserve = 100;
   let steamPressure = 2.4;
+  let safeHoldTime = 0;
+  let levelState = "playing";
   const motors = stations.map((station, index) => {
     const voltageOutput = station.querySelector("[data-station-voltage]");
     const rpmReadout = station.querySelector("[data-rpm]");
@@ -287,7 +297,51 @@ function setupPowerBus() {
     pressureNeedle.setAttribute("transform", `rotate(${angle} 110 108)`);
   }
 
+  function updateLevelHud() {
+    if (levelTimer) {
+      levelTimer.value = `${safeHoldTime.toFixed(1)} / ${SAFE_HOLD_TARGET.toFixed(1)} s`;
+    }
+    if (levelProgress) {
+      levelProgress.style.width = `${Math.min(100, (safeHoldTime / SAFE_HOLD_TARGET) * 100)}%`;
+    }
+  }
+
+  function endLevel(outcome, message) {
+    levelState = outcome;
+    if (!levelModal) return;
+    levelModal.dataset.outcome = outcome;
+    if (levelModalEyebrow) {
+      levelModalEyebrow.textContent = outcome === "won" ? "LEVEL 1 COMPLETE" : "LEVEL 1 FAILED";
+    }
+    if (levelModalTitle) {
+      levelModalTitle.textContent = outcome === "won" ? "Basin Stabilized" : "System Failure";
+    }
+    if (levelModalMessage) {
+      levelModalMessage.textContent = message;
+    }
+    if (levelRestartButton) {
+      levelRestartButton.textContent = outcome === "won" ? "Play Again" : "Retry Level 1";
+    }
+    levelModal.hidden = false;
+  }
+
+  function restartLevel() {
+    voltageReserve = 100;
+    steamPressure = 2.4;
+    safeHoldTime = 0;
+    levelState = "playing";
+    if (levelModal) {
+      levelModal.hidden = true;
+      delete levelModal.dataset.outcome;
+    }
+    updateLevelHud();
+    updatePowerBus(0);
+  }
+
   function updatePowerBus(deltaTime = 0) {
+    if (levelState !== "playing") {
+      return;
+    }
     const outputPercent = Number(powerInput.value);
     const motorOneShare = Number(balanceInput.value);
     const motorTwoShare = 100 - motorOneShare;
@@ -352,9 +406,28 @@ function setupPowerBus() {
         0,
         Math.min(10, steamPressure + (pumpPressureRate + naturalPressureRecovery) * deltaTime)
       );
+
+      if (steamPressure < 4) {
+        safeHoldTime = Math.min(SAFE_HOLD_TARGET, safeHoldTime + deltaTime);
+      } else {
+        safeHoldTime = 0;
+      }
+      updateLevelHud();
+
+      if (steamPressure >= 10) {
+        endLevel("lost", "Overpressure blowout! Chamber pressure reached 10.0 bar.");
+      } else if (voltageReserve <= 0) {
+        endLevel("lost", "Power blackout! 12 V DC reserve reached 0%.");
+      } else if (safeHoldTime >= SAFE_HOLD_TARGET) {
+        endLevel("won", "Chamber pressure held in the Safe zone for 15.0 seconds.");
+      }
     }
 
     updatePressureGauge(steamPressure);
+  }
+
+  if (levelRestartButton) {
+    levelRestartButton.addEventListener("click", restartLevel);
   }
 
   powerInput.addEventListener("input", updatePowerBus);
